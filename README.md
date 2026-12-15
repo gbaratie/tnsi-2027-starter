@@ -48,14 +48,13 @@ L'application s'ouvre sur [http://localhost:8501](http://localhost:8501). Aucune
 
 ### Dépendances ajoutées au fil des séances
 
-Le démarrage S1 reste léger. Installez seulement les extras du TP courant :
+Le démarrage S1 reste léger. `uv sync` retire les extras non cités : répétez donc ceux des séances précédentes.
 
 ```bash
-uv sync --extra rag       # S2 : Chroma
-uv sync --extra agent     # S3 : MCP
-uv sync --extra api       # S4 : FastAPI et tests HTTP
-uv sync --extra graph     # S5 : Neo4j
-uv sync --extra all       # poste enseignant ou rattrapage complet
+uv sync --extra rag --group dev                                   # S2 : Chroma
+uv sync --extra rag --extra agent --group dev                     # S3 : + MCP
+uv sync --extra rag --extra agent --extra api --group dev         # S4 : + FastAPI
+uv sync --extra all --group dev                                   # S5 et suivantes : + Neo4j
 ```
 
 ---
@@ -94,7 +93,7 @@ ADK 2.14.0 est fixé dans `pyproject.toml` ; `uv.lock` fixe les dépendances tra
    - **le problème métier** et les **utilisateurs cibles** ;
    - **les KPIs** (`st.metric`) ;
    - **le vocabulaire métier** et les **sources de données** ;
-   - **au moins trois questions types**, dont une de chaque type (voir `course-authoring/docs/12_USE_CASES.md` du dépôt enseignant ou la consigne de séance).
+   - **quatre questions types**, une de chaque type : exacte, sens, lien et hybride (voir la consigne de séance). En S2, une question hors corpus les complète pour former le jeu de référence.
 3. Consultez **💡 Guide Streamlit** (`pages/2_guide_streamlit.py`) pour les composants disponibles.
 4. Testez **💬 Interface de Chat** (`pages/3_chat.py`) : la réponse est **simulée**, aucun modèle n'est appelé.
 

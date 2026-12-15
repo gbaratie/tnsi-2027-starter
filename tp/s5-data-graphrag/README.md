@@ -36,7 +36,7 @@ Une absence de gain est un résultat valable si elle est expliquée.
 
 Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** désigne un fichier existant ; **à créer** désigne votre travail. Les noms métier sont des exemples à adapter à votre sujet. Commencer avec des fakes, puis raccorder les services réels.
 
-Le bouton **Consignes** et la touche **T** affichent la dernière slide : elle reste projetable pendant le travail, sans étape cachée. **Début/Home** revient à la couverture. Le [PDF](slides.pdf) conserve la même vue de travail.
+Le bouton **Consignes** et la touche **T** affichent la dernière slide : elle reste projetable pendant le travail, sans étape cachée. La slide qui la précède liste **ce qu’il faut préparer pour S6**. **Début/Home** revient à la couverture. Le [PDF](slides.pdf) conserve la même vue de travail.
 
 ### 1. Réutiliser une relation du domaine S4
 

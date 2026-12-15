@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TNSI · TP S1 · Installation et vitrine</title>
+
+  <style>
+    /* === THÈME DAUPHINE PSL / IBM === */
+    :root {
+      --bg-dark:#00205B; --bg-dark-alt:#001A4D; --bg-cream:#d0e2ff; --bg-cream-alt:#a6c8ff;
+      --ink-cream:#edf4ff; --ink-cream-2:rgba(237,244,255,.62); --ink-cream-3:rgba(237,244,255,.35);
+      --ink-dark:#00205B; --ink-dark-2:rgba(0,32,91,.68); --ink-dark-3:rgba(0,32,91,.38);
+      --accent:#4589ff; --accent-2:#0f62fe; --border-d:rgba(237,244,255,.14); --border-c:rgba(0,32,91,.16);
+      --pad-x:106px; --pad-y:59px; --stage-bg:#000814; --slide-bg:var(--bg-dark);
+      --display:'Bricolage Grotesque',sans-serif; --body:'DM Sans',sans-serif; --mono:'DM Mono',monospace;
+      --ease:cubic-bezier(.16,1,.3,1);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:var(--stage-bg,#000); }
+    .deck-viewport { position:fixed; inset:0; overflow:hidden; background:var(--stage-bg,#000); }
+    .deck-stage { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; transform-origin:0 0; background:var(--slide-bg,#fff); }
+    .slide { position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; display:block; visibility:hidden; opacity:0; pointer-events:none; background:var(--slide-bg,#fff); }
+    .slide.active, .slide.visible { visibility:visible; opacity:1; pointer-events:auto; z-index:1; }
+    img, video, canvas, svg { max-width:100%; max-height:100%; }
+    .deck-controls { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:1000; }
+    @media print {
+      html, body { width:1920px; height:auto; overflow:visible; background:#fff; }
+      .deck-viewport { position:static; overflow:visible; background:#fff; }
+      .deck-stage { position:static; width:auto; height:auto; transform:none!important; background:none; }
+      .slide { position:relative; display:block!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important; width:1920px; height:1080px; break-after:page; page-break-after:always; }
+      .slide:last-child { break-after:auto; page-break-after:auto; }
+      .deck-controls { display:none!important; }
+    }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.2s!important; } }
+
+    /* === SURFACES ET ATMOSPHÈRE === */
+    .slide { color:var(--ink-cream); font-family:var(--body); }
+    .slide.s-dark::before { content:''; position:absolute; bottom:-120px; right:-120px; width:1100px; height:1000px; border-radius:50%; background:radial-gradient(ellipse at 70% 80%,rgba(15,98,254,.28) 0%,rgba(0,67,206,.12) 40%,transparent 70%); z-index:0; pointer-events:none; }
+    .slide.s-light { background:var(--bg-cream); color:var(--ink-dark); }
+    .slide-inner { position:relative; z-index:1; width:100%; height:100%; padding:var(--pad-y) var(--pad-x) 72px; display:flex; flex-direction:column; }
+    .grid-lines { position:absolute; inset:0; opacity:.22; background-image:linear-gradient(var(--border-d) 1px,transparent 1px),linear-gradient(90deg,var(--border-d) 1px,transparent 1px); background-size:96px 96px; mask-image:linear-gradient(to bottom,black,transparent 82%); }
+
+    /* === CHROME ET TYPOGRAPHIE === */
+    .chrome { display:flex; align-items:center; justify-content:space-between; font:500 20px var(--mono); letter-spacing:.13em; text-transform:uppercase; color:var(--ink-cream-2); padding-bottom:22px; border-bottom:1px solid var(--border-d); }
+    .s-light .chrome { color:var(--ink-dark-2); border-color:var(--border-c); }
+    .kicker { display:flex; align-items:center; gap:18px; color:var(--accent); font:500 22px var(--mono); letter-spacing:.12em; text-transform:uppercase; margin:54px 0 26px; }
+    .kicker::after { content:''; width:150px; height:1px; background:currentColor; }
+    h1, h2, h3 { font-family:var(--display); font-weight:700; line-height:.98; }
+    h1 { font-size:126px; max-width:1450px; letter-spacing:-.045em; }
+    h2 { font-size:78px; max-width:1500px; letter-spacing:-.035em; }
+    h3 { font-size:36px; line-height:1.08; }
+    .lead { margin-top:30px; max-width:1220px; color:var(--ink-cream-2); font-size:34px; line-height:1.45; }
+    .s-light .lead { color:var(--ink-dark-2); }
+    .footer { margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end; color:var(--ink-cream-3); font:20px var(--mono); }
+    .s-light .footer { color:var(--ink-dark-3); }
+    code { font-family:var(--mono); }
+
+    /* === COMPOSANTS DE CONTENU === */
+    .two-col { display:grid; grid-template-columns:1.05fr .95fr; gap:54px; margin-top:48px; min-height:0; flex:1; }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:46px; }
+    .card { min-height:230px; padding:34px; border:1px solid var(--border-d); background:rgba(0,26,77,.55); display:flex; flex-direction:column; gap:18px; }
+    .card .num { color:var(--accent); font:500 20px var(--mono); letter-spacing:.12em; }
+    .card p, .step p { color:var(--ink-cream-2); font-size:26px; line-height:1.4; }
+    .info-card { background:var(--bg-cream); color:var(--ink-dark); padding:44px; border-top:8px solid var(--accent-2); align-self:stretch; }
+    .info-card p, .info-card li { color:var(--ink-dark-2); font-size:27px; line-height:1.45; }
+    .info-card ul { margin:24px 0 0 28px; display:grid; gap:14px; }
+    .steps { display:grid; gap:18px; margin-top:42px; }
+    .step { display:grid; grid-template-columns:82px 1fr; gap:28px; align-items:start; padding:24px 28px; border-top:1px solid var(--border-d); }
+    .step-number { width:58px; height:58px; display:grid; place-items:center; background:var(--accent); color:var(--bg-dark); font:500 24px var(--mono); }
+    .step h3 { margin-bottom:8px; }
+    .command { background:#00153f; border-left:6px solid var(--accent); padding:26px 30px; font:24px/1.55 var(--mono); color:var(--ink-cream); white-space:pre-wrap; }
+    .flow { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:74px; }
+    .flow-node { width:250px; min-height:150px; border:1px solid var(--border-d); background:rgba(0,26,77,.7); display:grid; place-items:center; text-align:center; padding:22px; font:600 27px var(--display); }
+    .flow-arrow { color:var(--accent); font:34px var(--mono); }
+    .checklist { display:grid; grid-template-columns:repeat(2,1fr); gap:20px 32px; margin-top:42px; }
+    .check { padding:24px 28px; border:1px solid var(--border-d); font-size:27px; line-height:1.35; }
+    .check::before { content:'✓'; color:var(--accent); font:500 24px var(--mono); margin-right:18px; }
+    .recap { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:44px; }
+    .recap-box { padding:34px; background:rgba(237,244,255,.08); border:1px solid var(--border-d); }
+    .recap-box h3 { color:var(--bg-cream); margin-bottom:20px; }
+    .recap-box ul { list-style:none; display:grid; gap:13px; color:var(--ink-cream-2); font-size:25px; line-height:1.35; }
+    .recap-box li::before { content:'—'; color:var(--accent); margin-right:14px; font-family:var(--mono); }
+    .badge { display:inline-block; padding:9px 14px; background:var(--accent); color:var(--bg-dark); font:500 18px var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+
+    /* === ANIMATIONS === */
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity .55s var(--ease),transform .55s var(--ease); }
+    .visible .reveal { opacity:1; transform:translateY(0); }
+    .visible .reveal:nth-child(2) { transition-delay:.08s; } .visible .reveal:nth-child(3) { transition-delay:.16s; }
+    .visible .reveal:nth-child(4) { transition-delay:.24s; } .visible .reveal:nth-child(5) { transition-delay:.32s; }
+
+    /* === CONTRÔLES ET ÉDITION === */
+    .deck-controls { display:flex; align-items:center; gap:14px; padding:9px 14px; background:rgba(0,10,35,.86); border:1px solid rgba(255,255,255,.18); color:#fff; font:16px var(--mono); backdrop-filter:blur(12px); }
+    .deck-controls button { width:34px; height:30px; border:0; background:transparent; color:#fff; cursor:pointer; font-size:20px; }
+    .progress-track { width:160px; height:3px; background:rgba(255,255,255,.2); }
+    .progress-bar { height:100%; width:0; background:var(--accent); transition:width .3s var(--ease); }
+    .edit-hotzone { position:fixed; top:0; left:0; width:80px; height:80px; z-index:10000; cursor:pointer; }
+    .edit-toggle { position:fixed; top:18px; left:18px; width:46px; height:46px; border:1px solid rgba(255,255,255,.28); background:#00153f; color:white; opacity:0; pointer-events:none; transition:opacity .3s; z-index:10001; cursor:pointer; }
+    .edit-toggle.show, .edit-toggle.active { opacity:1; pointer-events:auto; }
+    [contenteditable="true"] { outline:2px dashed var(--accent); outline-offset:5px; }
+  /* Design TP : Plex locale, photographie, séquences et ateliers guidés. */
+@font-face{font-family:'IBM Plex Sans';src:url('../assets/fonts/plex/IBMPlexSans-Regular-Latin.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url('../assets/fonts/plex/IBMPlexSans-SemiBold-Latin.woff2') format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('../assets/fonts/plex/IBMPlexMono-Regular-Latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+:root{--display:'IBM Plex Sans',sans-serif;--body:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;--bg-dark:#00205b;--bg-dark-2:#001a4d;--bg-cream:#edf4ff;--ink-cream:#edf4ff;--ink-cream-2:#d0e2ff;--ink-cream-3:#a6c8ff;--ink-dark:#00205b;--ink-dark-2:#30476d;--ink-dark-3:#30476d;--accent:#a6c8ff;--accent-2:#0f62fe}
+.slide{font-family:var(--body);background:#00205b}.slide::before,.slide::after,.grid-lines{display:none!important}.slide.s-light{background:#edf4ff;color:#00205b}.s-light .kicker{color:#0043ce}.slide-inner{padding:60px 96px}.chrome{font-size:19px}h1,h2,h3{font-family:var(--display);font-weight:600}h1{font-size:102px;line-height:1.04}h2{font-size:72px;line-height:1.07}h3{font-size:34px}.kicker{font-size:21px;margin:38px 0 22px}.lead{font-size:33px;line-height:1.4}.card,.recap-box,.info-card,.check,.flow-node{border-radius:4px;box-shadow:none}.card p,.step p{font-size:28px}.footer{font-size:19px}.command{font-size:24px}.flow-node{font-family:var(--body);font-size:27px}.s-light .card,.s-light .flow-node{background:#d0e2ff;color:#00205b;border-color:#a6c8ff}.s-light .card p,.s-light .step p{color:#30476d}
+.unsplash-cover{isolation:isolate}.unsplash-cover .slide-inner{position:absolute;inset:0;z-index:2}.unsplash-cover .adk-cover{display:none}.cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cover-veil{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,20,62,.97) 0%,rgba(0,28,77,.85) 43%,rgba(0,32,91,.2) 100%)}.unsplash-cover h1{max-width:1300px;font-size:106px!important;line-height:1.02!important;letter-spacing:-.045em}.unsplash-cover .lead{max-width:1000px;font-size:35px!important;color:#d0e2ff}.unsplash-cover .kicker{margin-top:135px}.unsplash-cover .footer{padding-bottom:40px;max-width:1600px}.cover-credit{position:absolute;z-index:3;left:96px;bottom:32px;color:#d0e2ff;font:18px var(--mono)}.cover-credit a{color:inherit;text-decoration:none}
+.workshop-inner{position:absolute;inset:0;padding:56px 96px 46px;display:flex;flex-direction:column}.workshop .chrome{flex-shrink:0}.workshop .kicker{margin:32px 0 20px}.workshop h2{font-size:70px;max-width:1650px;letter-spacing:-.035em}.workshop .footer{font-size:19px;margin-top:auto;padding-top:18px}.workshop .work-body{margin-top:32px;min-height:0;flex:1}.workshop p{font-size:29px;line-height:1.35}.workshop .muted{color:#a6c8ff}.workshop.s-light .muted{color:#30476d}.workshop code{font-size:.82em}.workshop h3 code{font-size:.76em}.photo-explain{display:grid;grid-template-columns:620px 1fr;gap:48px}.photo-figure{position:relative;margin:0;min-height:0;overflow:hidden;border-radius:4px}.photo-figure img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.photo-figure::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#00153ff0)}.photo-figure figcaption{position:absolute;z-index:1;bottom:26px;left:30px;right:30px;color:#fff;font-size:27px;line-height:1.3}.role-list{display:flex;flex-direction:column;justify-content:center;gap:22px}.role{display:grid;grid-template-columns:64px 1fr;gap:24px;padding-bottom:22px;border-bottom:1px solid #4589ff55}.role svg{width:48px;height:48px;color:#a6c8ff}.role h3{font-size:35px;margin-bottom:9px}.role p{font-size:28px;color:#d0e2ff}.role .tag{font:19px var(--mono);color:#a6c8ff;display:block;margin-bottom:9px}
+.guide-layout{display:grid;grid-template-columns:1fr 1fr;gap:52px}.guide-steps{list-style:none;counter-reset:guide;display:grid;align-content:start;gap:20px;margin:0;padding:0}.guide-steps li{counter-increment:guide;display:grid;grid-template-columns:52px 1fr;gap:20px;border-top:1px solid #a6c8ff66;padding-top:20px}.guide-steps li::before{content:counter(guide,decimal-leading-zero);color:#a6c8ff;font:24px var(--mono);padding-top:6px}.guide-steps h3{font-size:34px;line-height:1.15;margin-bottom:9px}.guide-steps p{font-size:28px;color:#d0e2ff}.code-panel{background:#00153f;border:1px solid #4589ff66;border-radius:4px;padding:30px;display:flex;flex-direction:column;gap:18px;min-width:0;align-self:start}.code-panel .file-label{font:20px/1.4 var(--mono);color:#a6c8ff;overflow-wrap:anywhere}.code-panel pre{font:25px/1.5 var(--mono);white-space:pre-wrap;color:#edf4ff;margin:0;tab-size:4}.code-panel .check-note{padding-top:20px;border-top:1px solid #4589ff66;color:#d0e2ff;font-size:27px}.code-panel .check-note strong{color:#fff}.sequence-slide h2{font-size:65px}.sequence-slide .work-body{display:flex;flex-direction:column;gap:14px}.sequence-frame{margin:0;background:#fff;border:1px solid #a6c8ff;border-radius:4px;flex:1;min-height:0;padding:12px 26px;display:flex;align-items:center;justify-content:center}.sequence-frame img{width:100%;height:100%;object-fit:contain}.sequence-caption{font-size:25px!important;color:#30476d}.workshop.s-light .footer{color:#30476d}.sequence-slide .kicker{margin-top:25px;margin-bottom:14px}.sequence-slide .work-body{margin-top:22px}.board-slide .workshop-inner{padding-top:52px}.board-slide .kicker{margin-top:26px;margin-bottom:15px}.board-slide h2{font-size:74px}.board-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:58px}.board-actions{list-style:none;counter-reset:task;display:flex;flex-direction:column;margin:0;padding:0;gap:18px}.board-actions li{counter-increment:task;display:grid;grid-template-columns:58px 1fr;gap:22px;border-top:1px solid #4589ff66;padding-top:19px}.board-actions li::before{content:counter(task,decimal-leading-zero);font:26px var(--mono);color:#a6c8ff}.board-actions strong{display:block;font-size:32px;font-weight:600;margin-bottom:5px}.board-actions p{color:#d0e2ff;font-size:27px;line-height:1.3}.board-delivery{background:#d0e2ff;color:#00205b;padding:34px;border-radius:4px;align-self:start}.board-delivery h3{font-size:35px;margin-bottom:18px}.board-delivery ul{padding-left:26px;display:grid;gap:14px;margin-bottom:27px;font-size:28px;line-height:1.32}.board-delivery pre{background:#00205b;color:#fff;font:24px/1.5 var(--mono);padding:22px;white-space:pre-wrap}.board-delivery p{font-size:26px;margin-top:22px}.board-slide *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}.deck-controls .board-button{width:auto;padding:0 10px;font:14px var(--body)}
+@media print{.cover-photo{display:block!important}.board-button{display:none!important}}
+
+@media(prefers-reduced-motion:reduce){.slide,.slide *{animation:none!important;transition:none!important}}
+
+/* Navigation hors du canevas : libérer le pied projeté et rester tactile. */
+.deck-controls{top:8px;bottom:auto;min-height:44px}.deck-controls button{min-height:38px;min-width:38px}.deck-controls .board-button{min-width:78px}
+@media screen and (max-width:760px){.deck-controls{left:8px;transform:none;max-width:calc(100vw - 124px);gap:6px;padding:4px 6px;font-size:12px}.deck-controls .progress-track{display:none}.deck-controls button{width:32px;min-width:32px;min-height:36px}.deck-controls .board-button{min-width:70px;font-size:12px}}
+
+@media print{.reveal,.reveal-scale,.fragment,[data-step]{opacity:1!important;visibility:visible!important;transform:none!important;animation:none!important;transition:none!important}}
+</style>
+<style>
+/* === ADK : FINITION CLOUD, FONTES LOCALES ET PLANCHES DE TP === */
+@font-face{font-family:'IBM Plex Sans';src:url('../assets/fonts/plex/IBMPlexSans-Regular-Latin.woff2')}@font-face{font-family:'IBM Plex Sans';font-weight:600;src:url('../assets/fonts/plex/IBMPlexSans-SemiBold-Latin.woff2')}@font-face{font-family:'IBM Plex Mono';src:url('../assets/fonts/plex/IBMPlexMono-Regular-Latin.woff2')}
+:root{--display:'IBM Plex Sans',sans-serif;--body:'IBM Plex Sans',sans-serif;--mono:'IBM Plex Mono',monospace;--stage-bg:#001A4D;--ink-cream-2:#c6d5ed;--ink-cream-3:#a6c8ff;--ink-dark-2:#294265;--ink-dark-3:#375675}
+.slide.s-dark::before,.grid-lines{display:none}.slide h1{font-size:108px;line-height:1.06;letter-spacing:-3px}.slide h2{font-size:70px;line-height:1.08;letter-spacing:-1.7px}.slide h3{font-size:34px;line-height:1.15}.slide .kicker{margin-top:35px;margin-bottom:22px;color:#a6c8ff}.s-light .kicker{color:#0043ce}.slide .lead{font-size:32px;line-height:1.45}.s-light .info-card{background:#edf4ff;border:1px solid #4589ff}.slide .info-card,.slide .card{border-radius:3px;box-shadow:none}.slide .badge{background:#a6c8ff;color:#00205B}.s-light .badge{background:#0043ce;color:#edf4ff}.command{white-space:pre-wrap;overflow-wrap:anywhere}.adk-body{flex:1;min-height:0;margin-top:34px;display:flex;flex-direction:column;gap:24px}.adk-columns{display:grid;grid-template-columns:1.1fr 1fr;gap:46px;align-items:start}.adk-code{padding:30px;background:#001A4D;color:#edf4ff;border-left:6px solid #4589ff;font:26px/1.6 var(--mono);white-space:pre-wrap}.adk-note{font-size:27px;line-height:1.45;color:#294265}.s-dark .adk-note{color:#c6d5ed}.adk-list{display:grid;gap:24px;list-style:none}.adk-list li{font-size:30px;line-height:1.4;padding:0 0 20px;border-bottom:1px solid #4589ff}.adk-list b{font-weight:600;color:#0043ce}.s-dark .adk-list b{color:#a6c8ff}.adk-diagram{width:100%;height:550px;object-fit:contain}.adk-screen{width:100%;height:530px;object-fit:contain;object-position:top left;border:1px solid #4589ff;background:#131314}.adk-table{border-collapse:collapse;width:100%;font-size:29px}.adk-table td,.adk-table th{padding:24px 28px;text-align:left;border-bottom:1px solid #4589ff;line-height:1.35}.adk-table th{color:#0043ce;background:#edf4ff;font-weight:600}.adk-table td:first-child{font-family:var(--mono);font-size:25px}.adk-trace{display:grid;grid-template-columns:95px 1fr 1.1fr;gap:0;font-size:29px;line-height:1.4}.adk-trace>*{padding:24px;border-bottom:1px solid #4589ff}.adk-trace .n{font:32px var(--mono);color:#0043ce}.adk-metric{font:600 100px var(--display);color:#0043ce}.adk-cover{position:absolute;right:90px;top:290px;width:690px;height:510px;object-fit:cover;object-position:top left;border:1px solid #4589ff}.slide:first-child h1,.slide:first-child .lead{max-width:980px}.slide .footer{font-size:20px;margin-top:auto;padding-top:22px}.slide .chrome{font-size:19px}.slide .flow{margin-top:44px}.slide .flow-node{min-height:132px}.slide .recap-box h3{color:#edf4ff}
+@media print{.reveal,.fragment{opacity:1!important;transform:none!important;filter:none!important}.adk-screen{print-color-adjust:exact}*{box-shadow:none!important}.slide{break-inside:avoid}}
+</style>
+
+<!-- deck-review:start -->
+<script type="application/json" id="review-config">{"deckId": "tp-s1-installation", "sourcePath": "starter/tp/s1-installation/slides.html", "sourceHash": "sha256:ae10b08fb95aa2023200a5ed49f0663f5c0aa361680c2822cef659c5a8edf7d4"}</script>
+<script type="application/json" id="review-layouts">[{"id": "cover-photo", "label": "Couverture photographique", "description": "Une photo plein cadre, un voile marine et un grand titre pour introduire un sujet."}, {"id": "photo-explanation", "label": "Photo + explications", "description": "Une photo d\u2019un c\u00f4t\u00e9, les id\u00e9es ou responsabilit\u00e9s expliqu\u00e9es de l\u2019autre."}, {"id": "diagram-explanation", "label": "Sch\u00e9ma + explications", "description": "Un sch\u00e9ma de m\u00e9canisme ou d\u2019architecture accompagn\u00e9 de ses principes et de sa l\u00e9gende."}, {"id": "sequence", "label": "Diagramme de s\u00e9quence", "description": "Des participants, des appels et des retours pour expliquer un flux dans son ordre d\u2019ex\u00e9cution."}, {"id": "steps-code", "label": "\u00c9tapes + code", "description": "Un pas \u00e0 pas \u00e0 c\u00f4t\u00e9 d\u2019un extrait de code, avec un r\u00e9sultat attendu ou une v\u00e9rification."}, {"id": "comparison", "label": "Comparaison", "description": "Deux ou plusieurs options mises en regard avec les m\u00eames crit\u00e8res."}, {"id": "visual-summary", "label": "Synth\u00e8se visuelle", "description": "Une vue d\u2019ensemble qui relie les concepts, leurs r\u00f4les et leurs relations."}, {"id": "workshop-board", "label": "Consignes de TP", "description": "Les actions, livrables et v\u00e9rifications r\u00e9unis sur une vue statique \u00e0 laisser projet\u00e9e."}]</script>
+<script>
+/* Floating review panel: pointer and keyboard movement, with local UI preferences. */
+(() => {
+  'use strict';
+  window.createDeckReviewPanelPosition = panel => {
+    document.getElementById('review-position-style')?.remove();
+    const style=document.createElement('style');style.id='review-position-style';
+    style.textContent=`
+      #review-position{display:none}
+      @media screen and (min-width:761px) and (min-height:501px),screen and (min-width:761px) and (pointer:fine){
+        #review-panel{top:12px;max-height:min(720px,calc(var(--review-viewport-height,100dvh) - var(--deck-player-height,52px) - 24px))}
+        #review-panel.review-panel-moved{left:var(--review-panel-left)!important;top:var(--review-panel-top)!important;right:auto!important;bottom:auto!important}
+        #review-position{display:flex;align-items:center;gap:6px;margin:-4px 0 8px}
+        #review-position button{min-height:36px;padding:6px 8px;background:transparent;border:0;color:#526278}
+        #review-position #review-drag-handle{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:1;text-align:left;cursor:grab;touch-action:none;user-select:none}
+        #review-position svg{width:18px;height:18px;flex-shrink:0}
+        #review-drag-handle[aria-pressed=true]{cursor:grabbing}
+        #review-position #review-reset-position{min-width:36px}
+      }
+      @media print{#review-position{display:none!important}}
+    `;
+    document.head.append(style);
+    const bar=document.createElement('div');bar.id='review-position';
+    bar.innerHTML='<button id="review-drag-handle" type="button" aria-label="Déplacer le panneau de révision avec la souris ou les flèches" aria-pressed="false" title="Glisser pour déplacer · Flèches au clavier · Maj pour aller plus loin"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="1.5"/><circle cx="16" cy="5" r="1.5"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg>Déplacer</button><button id="review-reset-position" type="button" aria-label="Replacer le panneau à droite" title="Replacer le panneau à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M14 4v16M6 12h5m-2-2 2 2-2 2"/></svg></button>';
+    panel.querySelector('#review-header').prepend(bar);
+    const grip=bar.querySelector('#review-drag-handle'),key='deck-review-panel-position';
+    let position=null,drag=null;
+    try{const saved=JSON.parse(localStorage.getItem(key));if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))position=saved;}catch{}
+    const floating=()=>innerWidth>760&&((window.visualViewport?.height || innerHeight)>500||matchMedia('(pointer:fine)').matches);
+    function move(x,y){
+      if(!floating()||panel.hidden)return;
+      const rect=panel.getBoundingClientRect(),height=window.visualViewport?.height || innerHeight;
+      const rail=document.getElementById('deck-player')?.getBoundingClientRect().height || 0;
+      position={x:Math.max(8,Math.min(x,innerWidth-rect.width-8)),y:Math.max(8,Math.min(y,height-rail-rect.height-8))};
+      panel.style.setProperty('--review-panel-left',`${position.x}px`);panel.style.setProperty('--review-panel-top',`${position.y}px`);
+      panel.classList.add('review-panel-moved');
+    }
+    function save(){try{position?localStorage.setItem(key,JSON.stringify(position)):localStorage.removeItem(key);}catch{}}
+    function reset(){position=null;panel.classList.remove('review-panel-moved');save();}
+    function refresh(){if(position&&floating()&&!panel.hidden)move(position.x,position.y);}
+    grip.addEventListener('pointerdown',event=>{
+      if(event.button!==0||!floating())return;
+      const rect=panel.getBoundingClientRect();drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+      grip.setPointerCapture(event.pointerId);grip.setAttribute('aria-pressed','true');event.preventDefault();grip.focus({preventScroll:true});
+    });
+    grip.addEventListener('pointermove',event=>{if(drag?.id===event.pointerId){event.preventDefault();move(drag.left+event.clientX-drag.x,drag.top+event.clientY-drag.y);}});
+    function finish(event){if(drag?.id!==event.pointerId)return;drag=null;grip.setAttribute('aria-pressed','false');save();}
+    grip.addEventListener('pointerup',finish);grip.addEventListener('pointercancel',finish);grip.addEventListener('lostpointercapture',finish);
+    grip.ondblclick=reset;bar.querySelector('#review-reset-position').onclick=reset;
+    new ResizeObserver(refresh).observe(panel);
+    addEventListener('resize',refresh);window.visualViewport?.addEventListener('resize',refresh);
+    return {refresh,key(event){
+      if(event.target!==grip||!floating())return false;
+      if(event.key==='Home'){reset();return true;}
+      const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+      if(!direction)return false;
+      const rect=panel.getBoundingClientRect(),step=event.shiftKey?64:16;
+      move(rect.left+direction[0]*step,rect.top+direction[1]*step);save();return true;
+    }};
+  };
+})();
+
+/* Slide overview: isolated live thumbnails and pointer/keyboard sorting, no dependency. */
+(() => {
+  'use strict';
+  window.createDeckReviewOverview = callbacks => {
+    const style = document.createElement('style');
+    style.textContent = `
+      #review-overview{position:fixed;inset:0;margin:auto;width:calc(100vw - 32px);max-width:1600px;height:calc(var(--review-viewport-height,100dvh) - 32px);max-height:none;padding:0;border:1px solid #c3d0e1;border-radius:12px;background:#f1f5fb;color:#17263b;overflow:hidden;font:14px/1.4 system-ui,sans-serif}
+      #review-overview[open]{display:flex;flex-direction:column}#review-overview::backdrop{background:#00153fcc}
+      #review-overview *{box-sizing:border-box;letter-spacing:normal;text-transform:none}
+      #review-overview h2{font:600 24px/1.2 system-ui;margin:0;color:#17263b}
+      #review-overview button{font:14px/1.4 system-ui;min-height:44px;border:1px solid #b9c9de;border-radius:6px;padding:9px 14px;background:white;color:#17263b;cursor:pointer}
+      #review-overview button:disabled{opacity:.45;cursor:default}
+      #review-overview :focus-visible{outline:3px solid #3478e5;outline-offset:3px}
+      #review-overview-header{padding:20px 24px;background:white;border-bottom:1px solid #d5deeb;flex-shrink:0}
+      #review-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}
+      #review-overview-actions{display:flex;gap:10px;align-items:center}
+      #review-overview #review-overview-close{background:#174ec0;color:white;border-color:#174ec0}
+      #review-overview-help{font:14px/1.5 system-ui;margin:10px 0 0;color:#526278}
+      #review-overview-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px;touch-action:pan-y}
+      #review-overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px;list-style:none;margin:0;padding:0;align-items:stretch}
+      #review-overview .review-sort-card{position:relative;min-width:0;overflow:hidden;border:2px solid #d2dceb;border-radius:8px;background:white;cursor:grab;user-select:none}
+      #review-overview .review-sort-card.is-current{border-color:#174ec0}
+      #review-overview .review-sort-card.is-dragging{opacity:.35;border-style:dashed}
+      #review-overview .review-sort-card.is-keyboard-dragging{outline:3px solid #3478e5;outline-offset:3px}
+      .review-sort-preview{position:relative;width:100%;aspect-ratio:16/9;background:#d0e2ff;overflow:hidden;pointer-events:none}
+      #review-overview .review-sort-preview iframe{position:absolute;inset:0;border:0;width:1920px!important;height:1080px!important;max-width:none!important;max-height:none!important;transform-origin:0 0;pointer-events:none}
+      #review-overview .review-sort-number{position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:4px;background:#001a4de8;color:white;font:600 13px/1.5 system-ui;pointer-events:none}
+      #review-overview .review-sort-grip{position:absolute;right:6px;top:6px;min-width:44px;padding:8px;background:#fffef5eb;border-color:#9fb2cf;cursor:grab;touch-action:none}
+      #review-overview .review-sort-grip svg{display:block;width:20px;height:20px;margin:auto;pointer-events:none}
+      #review-overview .review-sort-title{display:block;width:100%;min-height:66px;border:0;border-radius:0;padding:12px;text-align:left;font-weight:600;background:white;cursor:pointer;white-space:normal}
+      #review-overview .review-sort-title span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+      #review-overview .review-sort-badges{padding:0 12px 10px;min-height:26px;font:12px/1.4 system-ui;color:#526278}
+      #review-overview .review-sort-ghost{position:fixed;left:0;top:0;z-index:2;opacity:.96;pointer-events:none;border:2px solid #174ec0;border-radius:8px;background:white;box-shadow:0 12px 32px #001a4d40;overflow:hidden}
+      #review-overview-status{flex-shrink:0;margin:0;padding:12px 24px;background:white;border-top:1px solid #d5deeb;font:14px/1.5 system-ui;color:#30476d;min-height:46px}
+      @media(max-width:600px){#review-overview{width:100vw;height:var(--review-viewport-height,100dvh);border:0;border-radius:0}#review-overview-header{padding:14px 16px}#review-overview h2{font-size:20px}#review-overview-heading{align-items:flex-start;gap:10px}#review-overview-actions{gap:6px}#review-overview button{padding:8px 10px}#review-overview #review-reset-order{font-size:12px;max-width:110px}#review-overview-help{font-size:12px}#review-overview-scroll{padding:16px}#review-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#review-overview .review-sort-title{font-size:13px;padding:10px;min-height:72px}#review-overview .review-sort-grip{top:3px;right:3px}#review-overview-status{font-size:12px;padding:10px 16px}}
+      @media print{#review-overview{display:none!important}}
+    `;
+    document.head.append(style);
+    const dialog = document.createElement('dialog'); dialog.id = 'review-overview';
+    dialog.setAttribute('aria-labelledby','review-overview-title');
+    dialog.setAttribute('aria-describedby','review-overview-help');
+    dialog.innerHTML = `<header id="review-overview-header"><div id="review-overview-heading"><h2 id="review-overview-title">Organiser les slides</h2><div id="review-overview-actions"><button id="review-reset-order" type="button">Rétablir l’ordre</button><button id="review-overview-close" type="button">Terminer</button></div></div><p id="review-overview-help">Glissez les miniatures pour changer l’ordre. Sur téléphone, utilisez la poignée. Au clavier : Espace sur la poignée, puis les flèches ; Espace pour poser, Échap pour annuler.</p></header><div id="review-overview-scroll"><ol id="review-overview-grid" aria-label="Ordre des slides"></ol></div><p id="review-overview-status" role="status" aria-live="polite"></p>`;
+    document.body.append(dialog);
+    const grid = dialog.querySelector('#review-overview-grid'), scroll = dialog.querySelector('#review-overview-scroll');
+    const status = dialog.querySelector('#review-overview-status'), reset = dialog.querySelector('#review-reset-order');
+    const cards = new Map(); let drag = null, ghost = null, animation = 0, returnFocus;
+    const resize = new ResizeObserver(entries => entries.forEach(({target,contentRect}) => {
+      target.querySelector('iframe').style.transform = `scale(${contentRect.width/1920})`;
+    }));
+    function thumbnail(source) {
+      // A sandboxed document keeps SVG IDs and slide selectors out of the live deck.
+      const preview = document.implementation.createHTMLDocument('Miniature de slide');
+      const base = preview.createElement('base'); base.href = document.baseURI; preview.head.append(base);
+      document.head.querySelectorAll('style,link[rel="stylesheet"]').forEach(node => preview.head.append(node.cloneNode(true)));
+      [...document.body.attributes].filter(attr => !attr.name.startsWith('on') && attr.name!=='class').forEach(attr => preview.body.setAttribute(attr.name,attr.value));
+      preview.documentElement.lang = document.documentElement.lang || 'fr';
+      preview.documentElement.className = 'final-state';
+      const viewport = preview.createElement('div'); viewport.className = 'deck-viewport';
+      const stage = preview.createElement('main'); stage.id = 'deckStage'; stage.className = 'deck-stage';
+      const slide = source.cloneNode(true);
+      slide.classList.add('active','visible'); slide.removeAttribute('inert'); slide.removeAttribute('aria-hidden');
+      slide.querySelectorAll('script,iframe,object,embed').forEach(node => node.remove());
+      slide.querySelectorAll('[contenteditable],[autofocus]').forEach(node => {node.removeAttribute('contenteditable');node.removeAttribute('autofocus');});
+      slide.querySelectorAll('.fragment,.reveal,.reveal-scale,[data-step]').forEach(node => node.classList.add('visible'));
+      // Empty siblings retain :first-child/:nth-child/:last-child layout rules.
+      [...source.parentElement.children].forEach(node => stage.append(node===source ? slide : preview.createElement('template')));
+      viewport.append(stage); preview.body.append(viewport);
+      const final = preview.createElement('style');
+      final.textContent = `html,body{margin:0!important;width:1920px!important;height:1080px!important;overflow:hidden!important}.deck-viewport{position:relative!important;inset:auto!important;width:1920px!important;height:1080px!important;overflow:hidden!important}#deckStage{position:relative!important;inset:auto!important;width:1920px!important;height:1080px!important;transform:none!important}.slide{position:absolute!important;inset:0!important;width:1920px!important;height:1080px!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}.slide *{animation:none!important;transition:none!important;caret-color:transparent!important;outline:none!important}.fragment,.reveal,.reveal-scale,[data-step]{opacity:1!important;visibility:visible!important;transform:none!important}.review-text-changed{background:transparent!important}.deck-controls,.deck-hud,.hud-controls,.hud,#review-toggle,#review-panel{display:none!important}`;
+      preview.head.append(final);
+      return '<!doctype html>\n'+preview.documentElement.outerHTML;
+    }
+    function makeCard(info) {
+      const card = document.createElement('li'); card.className = 'review-sort-card'; card.dataset.sortSlide = info.id;
+      const image = document.createElement('div'); image.className = 'review-sort-preview';
+      const frame = document.createElement('iframe'); frame.setAttribute('sandbox','allow-same-origin');
+      frame.title = 'Miniature de la slide'; frame.tabIndex = -1; frame.setAttribute('aria-hidden','true');
+      frame.loading = 'lazy'; frame.srcdoc = thumbnail(info.node);
+      frame.onload = () => {frame.dataset.ready='true';}; image.append(frame);
+      const number = document.createElement('span'); number.className = 'review-sort-number';
+      const grip = document.createElement('button'); grip.type = 'button'; grip.className = 'review-sort-grip'; grip.setAttribute('aria-pressed','false');
+      grip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="8" cy="5" r="2"/><circle cx="16" cy="5" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg>';
+      const title = document.createElement('button'); title.type = 'button'; title.className = 'review-sort-title'; title.append(document.createElement('span'));
+      title.onclick = () => {close();callbacks.select(info.id);};
+      const badges = document.createElement('div'); badges.className = 'review-sort-badges';
+      card.append(image,number,grip,title,badges); resize.observe(image); return card;
+    }
+    function commitDOMOrder() {
+      callbacks.slides().forEach((info,index) => {
+        const card = cards.get(info.id), reference = grid.children[index];
+        if (card !== reference) {
+          if (grid.moveBefore) grid.moveBefore(card,reference || null);
+          else grid.insertBefore(card,reference || null);
+        }
+      });
+    }
+    function sync() {
+      if (!dialog.open) return;
+      const infos = callbacks.slides(), ids = new Set(infos.map(info=>info.id));
+      cards.forEach((card,id) => {if(!ids.has(id)){resize.unobserve(card.querySelector('.review-sort-preview'));card.remove();cards.delete(id);}});
+      infos.forEach((info,index) => {
+        if (!cards.has(info.id)) {const card=makeCard(info);cards.set(info.id,card);grid.append(card);}
+        const card = cards.get(info.id); card.style.order = index;
+        card.setAttribute('aria-posinset',index+1); card.setAttribute('aria-setsize',infos.length);
+        card.classList.toggle('is-current',info.id===callbacks.current());
+        card.querySelector('.review-sort-number').textContent = String(index+1).padStart(2,'0');
+        const title = card.querySelector('.review-sort-title'); title.querySelector('span').textContent = info.title;
+        title.title = info.title; title.setAttribute('aria-label',`Ouvrir la slide ${index+1} : ${info.title}`);
+        card.querySelector('.review-sort-grip').setAttribute('aria-label',`Déplacer la slide ${index+1} : ${info.title}`);
+        card.querySelector('.review-sort-badges').textContent = [info.added?'Nouvelle slide':'',info.changed?'Texte modifié':'',info.layout?'Layout demandé':''].filter(Boolean).join(' · ');
+      });
+      if (!drag) commitDOMOrder();
+      reset.disabled = !callbacks.orderChanged();
+      dialog.querySelector('#review-overview-title').textContent = `Organiser les ${infos.length} slide${infos.length>1?'s':''}`;
+    }
+    function open(invoker) {
+      if (dialog.open) return;
+      returnFocus = invoker || document.activeElement; cards.clear(); grid.replaceChildren(); resize.disconnect();
+      dialog.showModal(); sync();
+      status.textContent = 'L’ordre est sauvegardé au fur et à mesure. Cliquez sur un titre pour revenir à la slide.';
+      dialog.querySelector('#review-overview-close').focus();
+    }
+    function close() {
+      if (drag) finish();
+      dialog.close(); resize.disconnect(); cards.clear(); grid.replaceChildren();
+      returnFocus?.focus({preventScroll:true});
+    }
+    function announce(id) {
+      const infos = callbacks.slides(), index = infos.findIndex(info=>info.id===id);
+      status.textContent = `Slide « ${infos[index].title} » placée en position ${index+1} sur ${infos.length}.`;
+    }
+    function finish(cancel=false) {
+      if (!drag) return;
+      const previous = drag; drag = null; cancelAnimationFrame(animation); ghost?.remove(); ghost=null;
+      if (cancel && previous.active) callbacks.restoreOrder(previous.order);
+      if (previous.pointerId!==undefined && dialog.hasPointerCapture(previous.pointerId)) dialog.releasePointerCapture(previous.pointerId);
+      cards.forEach(card => {card.classList.remove('is-dragging','is-keyboard-dragging');card.querySelector('.review-sort-grip').setAttribute('aria-pressed','false');});
+      sync();
+      if (cancel) status.textContent = 'Déplacement annulé. L’ordre précédent est conservé.';
+      else if(previous.active) announce(previous.id);
+      if (previous.keyboard) cards.get(previous.id)?.querySelector('.review-sort-grip').focus({preventScroll:true});
+    }
+    function moveToPoint(x,y) {
+      if (!drag?.active || drag.keyboard) return;
+      const area = scroll.getBoundingClientRect(), rows = [];
+      callbacks.slides().forEach((info,index) => {
+        const rect = cards.get(info.id).getBoundingClientRect();
+        if (rect.bottom<area.top || rect.top>area.bottom) return;
+        let row = rows.find(row=>Math.abs(row.top-rect.top)<5);
+        if (!row) {row={top:rect.top,center:rect.top+rect.height/2,cards:[]};rows.push(row);}
+        row.cards.push({index,center:rect.left+rect.width/2});
+      });
+      // Pick the row first, then its column: the last row may be incomplete.
+      const row = rows.reduce((best,row)=>!best || Math.abs(y-row.center)<Math.abs(y-best.center) ? row : best,null);
+      const nearest = row?.cards.reduce((best,card)=>!best || Math.abs(x-card.center)<Math.abs(x-best.center) ? card : best,null)?.index ?? null;
+      if (nearest!==null && callbacks.slides()[nearest].id!==drag.id) {callbacks.move(drag.id,nearest);sync();}
+    }
+    function autoScroll() {
+      if (!drag?.active || drag.keyboard) return;
+      const area = scroll.getBoundingClientRect(), edge = Math.min(80,area.height/4);
+      const speed = drag.y<area.top+edge ? -14*Math.min(1,(area.top+edge-drag.y)/edge)
+        : drag.y>area.bottom-edge ? 14*Math.min(1,(drag.y-area.bottom+edge)/edge) : 0;
+      const before = scroll.scrollTop; scroll.scrollTop += speed;
+      if (before!==scroll.scrollTop) moveToPoint(drag.x,drag.y);
+      animation = requestAnimationFrame(autoScroll);
+    }
+    dialog.addEventListener('pointerdown',event => {
+      if (event.button!==0 || drag) return;
+      const card = event.target.closest('[data-sort-slide]');
+      if (!card || !grid.contains(card) || event.target.closest('.review-sort-title')) return;
+      if (event.pointerType!=='mouse' && !event.target.closest('.review-sort-grip')) return;
+      event.preventDefault(); card.querySelector('.review-sort-grip').focus({preventScroll:true});
+      drag = {id:card.dataset.sortSlide,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,order:callbacks.slides().map(info=>info.id),active:false};
+      dialog.setPointerCapture(event.pointerId);
+    });
+    dialog.addEventListener('pointermove',event => {
+      if (!drag || drag.keyboard || event.pointerId!==drag.pointerId) return;
+      event.preventDefault(); drag.x=event.clientX;drag.y=event.clientY;
+      if (!drag.active && Math.hypot(drag.x-drag.startX,drag.y-drag.startY)>6) {
+        drag.active=true;
+        const card=cards.get(drag.id),rect=card.getBoundingClientRect();
+        ghost=card.cloneNode(true);ghost.removeAttribute('data-sort-slide');ghost.classList.add('review-sort-ghost');ghost.inert=true;ghost.setAttribute('aria-hidden','true');
+        ghost.style.width=`${rect.width}px`;ghost.style.height=`${rect.height}px`;ghost.style.order='';dialog.append(ghost);
+        drag.offsetX=drag.startX-rect.left;drag.offsetY=drag.startY-rect.top;
+        card.classList.add('is-dragging');card.querySelector('.review-sort-grip').setAttribute('aria-pressed','true');
+        animation=requestAnimationFrame(autoScroll);
+      }
+      if (!drag.active) return;
+      ghost.style.transform=`translate(${drag.x-drag.offsetX}px,${drag.y-drag.offsetY}px)`;
+      moveToPoint(drag.x,drag.y);
+    });
+    dialog.addEventListener('pointerup',event => {if(drag?.pointerId===event.pointerId)finish();});
+    dialog.addEventListener('pointercancel',event => {if(drag?.pointerId===event.pointerId)finish(true);});
+    dialog.addEventListener('lostpointercapture',event => {if(drag?.pointerId===event.pointerId)finish(true);});
+    function key(event) {
+      if (event.key==='Escape') {event.preventDefault();drag?finish(true):close();return;}
+      const grip=event.target.closest('.review-sort-grip');
+      if (!grip || !grid.contains(grip)) return;
+      const id=grip.closest('[data-sort-slide]').dataset.sortSlide;
+      if ([' ','Enter'].includes(event.key)) {
+        event.preventDefault();
+        if (drag?.keyboard) finish();
+        else if(!drag){drag={id,keyboard:true,active:true,order:callbacks.slides().map(info=>info.id)};cards.get(id).classList.add('is-keyboard-dragging');grip.setAttribute('aria-pressed','true');status.textContent='Slide saisie. Utilisez les flèches pour la déplacer, puis Espace pour la poser.';}
+        return;
+      }
+      if (!drag?.keyboard || drag.id!==id || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const infos=callbacks.slides(),index=infos.findIndex(info=>info.id===id),rects=infos.map(info=>cards.get(info.id).getBoundingClientRect());
+      const top=Math.min(...rects.map(rect=>rect.top)),columns=rects.filter(rect=>Math.abs(rect.top-top)<5).length || 1;
+      const target=event.key==='Home'?0:event.key==='End'?infos.length-1:index+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[event.key]);
+      callbacks.move(id,Math.max(0,Math.min(target,infos.length-1)));sync();cards.get(id).scrollIntoView({block:'nearest',inline:'nearest'});announce(id);
+    }
+    dialog.oncancel=event=>{event.preventDefault();drag?finish(true):close();};
+    dialog.querySelector('#review-overview-close').onclick=close;
+    reset.onclick=()=>{if(drag)finish(true);callbacks.reset();sync();status.textContent='L’ordre des slides conservées a été rétabli. Les nouvelles slides sont placées à la fin.';};
+    return {open,close,sync,key,get isOpen(){return dialog.open;}};
+  };
+})();
+
+/* Shared static deck review editor. Embedded by build.py; no network calls. */
+(() => {
+  'use strict';
+  let api;
+  function textOf(element) {
+    const clone = element.cloneNode(true);
+    clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+    clone.querySelectorAll('div').forEach(div => div.prepend('\n'));
+    return clone.textContent;
+  }
+  function restoreText(element, saved) {
+    if (!saved.afterHtml) { element.innerText = saved.afterText; return; }
+    const template = document.createElement('template'); template.innerHTML = saved.afterHtml;
+    // Keep inline formatting, but accept only attributes already present in the source.
+    const allowed = new Set();
+    element.querySelectorAll('*').forEach(node => [...node.attributes].forEach(attr => {
+      if (['class','style','title','dir','lang'].includes(attr.name)) allowed.add(`${attr.name}=${attr.value}`);
+    }));
+    [...template.content.querySelectorAll('*')].reverse().forEach(node => {
+      if (!['SPAN','STRONG','EM','B','I','CODE','BR','SUB','SUP','SMALL','DIV'].includes(node.tagName)) {
+        node.replaceWith(document.createTextNode(node.textContent)); return;
+      }
+      [...node.attributes].forEach(attr => { if (!allowed.has(`${attr.name}=${attr.value}`)) node.removeAttribute(attr.name); });
+    });
+    element.replaceChildren(template.content);
+  }
+  const field = target => target.closest?.('[contenteditable="true"],input,textarea,select');
+  // Capture before legacy presentation handlers: typing must never advance slides.
+  window.addEventListener('keydown', event => {
+    if (!api) return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault(); event.stopImmediatePropagation(); api.export(); return;
+    }
+    if (api.overviewOpen) { api.overviewKey(event); event.stopImmediatePropagation(); return; }
+    if (api.positionKey(event)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+    if (event.key === 'Escape' && api.editingView) {
+      event.preventDefault(); event.stopImmediatePropagation(); api.edit(false); return;
+    }
+    if (!field(event.target) && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'e') {
+      event.preventDefault(); event.stopImmediatePropagation(); api.toggle(); return;
+    }
+    if (!api.editingView && !field(event.target) && !event.target.closest?.('#review-panel') && api.navigate(event.key)) {
+      event.preventDefault(); event.stopImmediatePropagation(); return;
+    }
+    if (field(event.target) || event.target.closest?.('#review-panel,#review-edit-toolbar') || api.editingView) event.stopImmediatePropagation();
+    if (event.key === 'Escape' && api.active) { api.toggle(false); event.stopImmediatePropagation(); }
+  }, true);
+  for (const type of ['wheel', 'touchstart', 'touchmove', 'touchend']) window.addEventListener(type, event => {
+    if (field(event.target) || event.target.closest?.('#review-panel,#review-toggle,#review-overview,#review-edit-toolbar') ||
+        (api?.editingView && event.target.closest?.('.deck-viewport'))) event.stopImmediatePropagation();
+  }, {capture:true, passive:true});
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const config = JSON.parse(document.getElementById('review-config').textContent);
+    const layoutCatalog = JSON.parse(document.getElementById('review-layouts')?.textContent || '[]');
+    const layouts = new Map(layoutCatalog.map(layout => [layout.id,layout]));
+    layouts.set('auto',{label:'Laisser l’agent proposer',description:'L’agent choisira une composition adaptée au contenu, en conservant le thème.'});
+    layouts.set('custom',{label:'Autre mise en page',description:'Décrivez la composition souhaitée : disposition, visuels, texte ou exemple à reprendre.'});
+    const slides = [...document.querySelectorAll('.slide')];
+    if (!slides.length) return;
+    // The courses and practicals use two controller APIs. Keep their navigation
+    // arrays in sync with the DOM, including after leaving review mode.
+    const presentation = [window.deckPresentation, window.deck, typeof deck !== 'undefined' ? deck : null]
+      .find(candidate => Array.isArray(candidate?.slides));
+    const originalOrder = slides.map(slide => slide.dataset.reviewSlide);
+    const stage = document.getElementById('deckStage') || slides[0].parentElement;
+    const slideElements = new Map(slides.map(slide => [slide.dataset.reviewSlide,slide]));
+    const key = `deck-review-v1:${config.deckId}:${config.sourceHash}`;
+    const startedAt = new Date().toISOString();
+    let active = false, storageError = false, draft = {comments:{}, changes:{}, instruction:'', startedAt};
+    let overview, editingView = false, editZoom = innerWidth<=760 ? 3 : 1.25;
+    try { const saved = JSON.parse(localStorage.getItem(key)); if (saved) draft = saved; }
+    catch { storageError = true; }
+    draft.comments ||= {}; draft.changes ||= {}; draft.instruction ||= '';
+    draft.addedSlides = Object.fromEntries(Object.entries(draft.addedSlides || {}).filter(([id,entry]) =>
+      /^new-[a-z0-9-]+$/.test(id) && !originalOrder.includes(id) && typeof entry?.description === 'string'));
+    draft.deletedSlides = Object.fromEntries(Object.entries(draft.deletedSlides || {}).filter(([id]) => originalOrder.includes(id)));
+    draft.layoutRequests = Object.fromEntries(Object.entries(draft.layoutRequests || {}).filter(([id,entry]) =>
+      (originalOrder.includes(id) || Object.hasOwn(draft.addedSlides,id)) && layouts.has(entry?.layout) &&
+      (entry.instruction === undefined || typeof entry.instruction === 'string'))
+      .map(([id,entry]) => [id,{layout:entry.layout,instruction:entry.instruction || ''}]));
+    if (Object.keys(draft.deletedSlides).length === slides.length && !Object.keys(draft.addedSlides).length) {
+      delete draft.deletedSlides[originalOrder[0]];
+    }
+    const defaultOrder = () => [...originalOrder.filter(id => !Object.hasOwn(draft.deletedSlides,id)),...Object.keys(draft.addedSlides)];
+    const expectedOrder = defaultOrder();
+    if (!Array.isArray(draft.slideOrder) || draft.slideOrder.length !== expectedOrder.length ||
+        new Set(draft.slideOrder).size !== expectedOrder.length || draft.slideOrder.some(id => !expectedOrder.includes(id))) {
+      draft.slideOrder = expectedOrder;
+    }
+    const blocks = [];
+    const selector = 'h1,h2,h3,h4,p,li,pre,td,th,span,strong,code,small,div';
+    slides.forEach(slide => {
+      const candidates = [...slide.querySelectorAll(selector)].filter(el =>
+        el.textContent.trim() && el.dataset.reviewNode &&
+        !el.closest('svg,button,a,script,style') &&
+        // Keep independent labels in a flex/grid layout editable separately.
+        // Editing the wrapper can merge labels and lose line breaks on export.
+        !(el.children.length && /^(inline-)?(flex|grid)$/.test(getComputedStyle(el).display)) &&
+        ![...el.children].some(child => !['SPAN','STRONG','EM','B','I','CODE','BR','SUB','SUP','SMALL'].includes(child.tagName)));
+      candidates.filter(el => !candidates.some(parent => parent !== el && parent.contains(el))).forEach(el => {
+        const block = {el, id:el.dataset.reviewNode, slideId:slide.dataset.reviewSlide,
+          beforeHtml:el.innerHTML, beforeText:textOf(el)};
+        blocks.push(block);
+        const saved = draft.changes[block.id];
+        // Restore text and source formatting without executing markup from storage.
+        if (saved) { restoreText(el, saved); el.classList.add('review-text-changed'); }
+        el.addEventListener('input', () => saveBlock(block));
+        el.addEventListener('focusin', () => {if(active && innerWidth<=760 && !editingView)setEditingView(true,el);});
+      });
+    });
+    const style = document.createElement('style');
+    style.textContent = `
+      .edit-toggle,.edit-hotzone{display:none!important}
+      #review-toggle,#review-panel{font:14px/1.5 system-ui,sans-serif;color:#17263b;z-index:100100;position:fixed;box-sizing:border-box}
+      #review-toggle{top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;background:#fff;border:1px solid #ccd5e1;border-radius:8px;padding:9px 14px;cursor:pointer;box-shadow:0 3px 16px #0002}
+      #review-panel{top:62px;right:12px;width:min(380px,calc(100vw - 24px));max-height:calc(var(--review-viewport-height,100dvh) - 74px);display:flex;flex-direction:column;background:#fff;border:1px solid #ccd5e1;border-radius:12px;box-shadow:0 8px 36px #0003;text-align:left;overflow:hidden}
+      #review-panel[hidden]{display:none} #review-panel *{box-sizing:border-box;letter-spacing:normal;text-transform:none}
+      #review-panel h2{font:600 19px system-ui;margin:0;color:#17263b}
+      #review-header,#review-actions{display:block;margin:0;padding:12px 16px;flex-shrink:0;background:#fff;font:inherit;color:inherit}
+      #review-header{border-bottom:1px solid #dce3ed} #review-actions{border-top:1px solid #dce3ed}
+      #review-heading,.review-row{display:flex;align-items:center;gap:8px}
+      #review-heading{justify-content:space-between} .review-row>*{flex:1;min-width:0}
+      #review-content{padding:0 16px 12px;overflow:auto;overscroll-behavior:contain;min-height:0;touch-action:pan-y}
+      #review-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+      #review-navigation button{min-width:44px} #review-page{font-variant-numeric:tabular-nums}
+      #review-panel label{display:block;margin-top:14px;font-weight:600}
+      #review-panel textarea,#review-panel select{font:16px/1.5 system-ui;width:100%;min-height:44px;margin:6px 0;padding:8px;border:1px solid #bcc9d9;border-radius:6px;color:#17263b;background:white}
+      #review-panel textarea{min-height:90px;resize:vertical} #review-panel button{font:14px system-ui;min-height:44px;padding:9px;border:1px solid #bcc9d9;border-radius:6px;cursor:pointer;background:#edf3fa;color:#17263b;margin:0}
+      #review-panel button:disabled{opacity:.45;cursor:default}
+      #review-panel :focus-visible,#review-toggle:focus-visible{outline:3px solid #3478e5;outline-offset:2px}
+      #review-panel .primary{width:100%;background:#174ec0;color:white;border-color:#174ec0}
+      #review-panel .danger{color:#a52222;background:#fff2f2;border-color:#dca9a9;width:100%;margin-top:16px}
+      #review-deleted-list{list-style:none;padding:0;margin:8px 0}
+      #review-deleted-list li{font:13px/1.5 system-ui;padding:10px 0;border-top:1px solid #dce3ed}
+      #review-deleted-list button{margin-top:6px}
+      .slide.review-added-slide{background:#edf4ff!important;color:#17263b!important}
+      .slide.review-added-slide .review-added-content{position:absolute;inset:90px 120px;font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:34px}
+      .slide.review-added-slide .review-added-label{font:500 26px system-ui;color:#174ec0}
+      .slide.review-added-slide h2{font:600 76px/1.1 system-ui;margin:0;max-width:none;color:#17263b;letter-spacing:normal}
+      .slide.review-added-slide p{font:36px/1.45 system-ui;color:#344960;max-width:1600px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+      .slide.review-added-slide .review-added-description{max-height:550px;overflow:hidden}
+      .slide.review-added-slide .review-added-hint{font-size:26px;margin-top:auto}
+      #review-panel p,#review-panel summary{font:13px/1.5 system-ui;color:#526278;margin:10px 0}
+      #review-panel summary{cursor:pointer;min-height:44px;padding:10px 0}
+      #review-actions p{margin:6px 0 0;font-size:12px}
+      #review-panel .review-tools{display:grid;gap:8px;margin-top:10px}#review-panel .review-tools button{width:100%;text-align:left;font-weight:600}
+      #review-list{padding-left:20px;font:13px/1.5 system-ui} #review-list button{text-align:left}
+      #review-list del,#review-list ins{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 8px;margin-top:4px;border-radius:3px;text-decoration:none}
+      #review-list del{background:#fff0ed;color:#8e3830}#review-list ins{background:#e8f2ff;color:#174a87}
+      body.reviewing [contenteditable=true]{outline:2px dashed #3478e5;outline-offset:3px;cursor:text}
+      body.reviewing .review-text-changed[contenteditable=true]{outline-style:solid;background:#3478e515}
+      #review-edit-toolbar{position:fixed;inset:0 0 auto;height:56px;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;border-bottom:1px solid #ccd5e1;color:#17263b;font:14px system-ui;z-index:100110}
+      #review-edit-toolbar[hidden]{display:none}#review-edit-toolbar button{min-width:44px;min-height:42px;font:14px system-ui;color:#17263b;background:#edf3fa;border:1px solid #bcc9d9;border-radius:6px;padding:8px 12px;cursor:pointer}
+      #review-edit-toolbar>div{display:flex;gap:6px;align-items:center}#review-edit-zoom{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+      #review-canvas-size{display:none;pointer-events:none}
+      body.review-text-focus #review-panel,body.review-text-focus #review-toggle{display:none!important}
+      body.review-text-focus .deck-viewport{top:56px!important;left:0!important;width:100%!important;height:calc(var(--review-viewport-height,100dvh) - 56px)!important;overflow:auto!important;touch-action:pan-x pan-y;overscroll-behavior:contain}
+      body.reviewing.review-text-focus #deckStage{left:0!important;top:0!important;transform:scale(var(--review-edit-scale))!important;transform-origin:0 0}
+      body.review-text-focus #review-canvas-size{display:block}
+      @media screen and (max-width:760px){
+        body.reviewing .deck-viewport{top:56px;height:var(--review-preview-height);bottom:auto}
+        body.reviewing #deckStage{transform:var(--review-transform)!important}
+        body.reviewing .deck-controls,body.reviewing .hud,body.reviewing .hud-controls,body.reviewing .progress-track{visibility:hidden}
+        #review-panel{top:calc(56px + var(--review-preview-height));left:0;right:0;width:100%;height:calc(var(--review-viewport-height) - 56px - var(--review-preview-height));max-height:none;border-radius:14px 14px 0 0}
+        #review-actions{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+        #review-actions p{display:none}
+        body.reviewing.review-compact #review-header{display:flex;align-items:center;gap:8px;padding:8px 16px}
+        body.reviewing.review-compact #review-heading{order:2}
+        body.reviewing.review-compact #review-heading h2{display:none}
+        body.reviewing.review-compact #review-navigation{flex:1;margin:0}
+      }
+      @media screen and (min-width:761px) and (max-height:500px) and (pointer:coarse){
+        body.reviewing .deck-viewport{top:56px;width:calc(100% - 404px);height:calc(var(--review-viewport-height) - 56px);bottom:auto}
+        body.reviewing #deckStage{transform:var(--review-transform)!important}
+        body.reviewing .deck-controls,body.reviewing .hud,body.reviewing .hud-controls,body.reviewing .progress-track{visibility:hidden}
+      }
+      @media print{#review-panel,#review-toggle,#review-edit-toolbar,#review-canvas-size{display:none!important}}
+    `;
+    document.head.append(style);
+    const toggle = document.createElement('button'); toggle.id = 'review-toggle'; toggle.textContent = 'Réviser · E';
+    toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','review-panel'); document.body.append(toggle);
+    const panel = document.createElement('aside'); panel.id = 'review-panel'; panel.hidden = true;
+    panel.setAttribute('aria-label','Révision du deck');
+    panel.innerHTML = `<header id="review-header"><div id="review-heading"><h2>Révision du deck</h2><button id="review-close">Fermer</button></div>
+      <nav id="review-navigation" aria-label="Parcourir les slides"><button id="review-prev" aria-label="Slide précédente">←</button><span id="review-page" aria-live="polite"></span><button id="review-next" aria-label="Slide suivante">→</button></nav></header>
+      <div id="review-content"><label for="review-slide">Slide à réviser</label><select id="review-slide"></select>
+      <div class="review-tools"><button id="review-open-overview" type="button">Organiser les slides · miniatures</button><button id="review-focus-slide" type="button">Agrandir la slide pour modifier le texte</button></div>
+      <p>Corrigez les textes directement dans la slide. Le récapitulatif ci-dessous conserve les modifications avant / après.</p>
+      <details id="review-structure"><summary>Ajouter ou supprimer une slide</summary>
+        <form id="review-add-form">
+          <label for="review-new-position">Position de la nouvelle slide</label><select id="review-new-position"></select>
+          <label for="review-new-description">Contenu souhaité</label><textarea id="review-new-description" required placeholder="Décrivez les idées, exemples ou visuels à mettre dans la nouvelle slide…"></textarea>
+          <label for="review-new-layout">Layout de la nouvelle slide (facultatif)</label><select id="review-new-layout"></select>
+          <button id="review-add-slide" type="submit">Ajouter la slide</button>
+        </form>
+        <button id="review-delete-slide" class="danger">Supprimer cette slide</button>
+        <p id="review-delete-hint"></p>
+        <ul id="review-deleted-list" aria-label="Slides supprimées"></ul>
+      </details>
+      <details id="review-layout-editor"><summary>Changer le layout</summary>
+        <label for="review-layout">Layout demandé pour cette slide</label><select id="review-layout" aria-describedby="review-layout-description"></select>
+        <p id="review-layout-description"></p>
+        <label for="review-layout-instruction">Précisions de mise en page</label><textarea id="review-layout-instruction" placeholder="Ex. : photo à droite, trois idées à gauche ; conserver tous les textes corrigés."></textarea>
+        <button id="review-layout-reset">Annuler la demande de layout</button>
+        <p id="review-layout-status" role="status"></p>
+      </details>
+      <label for="review-comment">Commentaire pour cette slide</label><textarea id="review-comment" placeholder="Ex. : alléger cette slide, ajouter un exemple…"></textarea>
+      <label for="review-instruction">Consigne générale</label><textarea id="review-instruction" placeholder="Ex. : conserver le style et simplifier les explications."></textarea>
+      <p id="review-status" role="status"></p><details><summary id="review-summary"></summary><ul id="review-list"></ul></details>
+      </div><footer id="review-actions"><button class="primary" id="review-export">Exporter la révision JSON</button>
+      <p>Joignez ce fichier à votre conversation avec l’agent pour retravailler le deck.</p></footer>`;
+    document.body.append(panel);
+    const editToolbar = document.createElement('nav'); editToolbar.id='review-edit-toolbar'; editToolbar.hidden=true;
+    editToolbar.setAttribute('aria-label','Édition directe de la slide');
+    editToolbar.innerHTML='<button id="review-edit-back" type="button">← Révision</button><div><button id="review-edit-minus" type="button" aria-label="Réduire le zoom">−</button><span id="review-edit-zoom"></span><button id="review-edit-plus" type="button" aria-label="Agrandir le zoom">+</button></div>';
+    document.body.append(editToolbar);
+    const canvasSize = document.createElement('div'); canvasSize.id='review-canvas-size'; stage.before(canvasSize);
+    const $ = id => document.getElementById(id);
+    const panelPosition = window.createDeckReviewPanelPosition(panel);
+    const select = $('review-slide'), comment = $('review-comment'), instruction = $('review-instruction');
+    const layoutSelect = $('review-layout'), layoutInstruction = $('review-layout-instruction');
+    layoutSelect.add(new Option('Conserver le layout actuel',''));
+    $('review-new-layout').add(new Option('Laisser l’agent choisir',''));
+    layoutCatalog.forEach(layout => {
+      layoutSelect.add(new Option(layout.label,layout.id));
+      $('review-new-layout').add(new Option(layout.label,layout.id));
+    });
+    for (const id of ['auto','custom']) layoutSelect.add(new Option(layouts.get(id).label,id));
+    const orderedSlides = () => draft.slideOrder.map(id => slideElements.get(id));
+    const orderChanged = () => draft.slideOrder.some((id,index) => id !== defaultOrder()[index]);
+    const hasStructureChanges = () => Object.keys(draft.addedSlides).length || Object.keys(draft.deletedSlides).length;
+    const layoutRequests = () => draft.slideOrder.filter(id => draft.layoutRequests[id])
+      .map(slideId => ({slideId,...draft.layoutRequests[slideId]}));
+    const titleOf = slide => draft.addedSlides[slide.dataset.reviewSlide]
+      ? `＋ Nouvelle slide — ${draft.addedSlides[slide.dataset.reviewSlide].description.slice(0,60)}`
+      : (slide.querySelector('h1,h2,h3') ? textOf(slide.querySelector('h1,h2,h3')) : 'Slide').replace(/\s+/g,' ').trim().slice(0,90);
+    function current() { return orderedSlides().find(slide => slide.classList.contains('active')) || orderedSlides()[0]; }
+    function createPlaceholder(id) {
+      const slide = document.createElement('section'); slide.className = 'slide review-added-slide'; slide.dataset.reviewSlide = id;
+      slide.innerHTML = '<div class="review-added-content"><div class="review-added-label">Révision · demande d’ajout</div><h2>Nouvelle slide à créer</h2><p class="review-added-description"></p><p class="review-added-hint">Le contenu et la mise en page seront réalisés par l’agent à partir de votre description.</p></div>';
+      slideElements.set(id,slide); updatePlaceholder(id);
+    }
+    function updatePlaceholder(id) {
+      const slide = slideElements.get(id), request = draft.layoutRequests[id];
+      slide.querySelector('.review-added-description').textContent = draft.addedSlides[id].description.slice(0,800);
+      slide.querySelector('.review-added-hint').textContent = `${request ? 'Layout demandé : '+layouts.get(request.layout).label+'. ' : ''}Le contenu et la mise en page seront réalisés par l’agent à partir de votre description.`;
+    }
+    Object.keys(draft.addedSlides).forEach(createPlaceholder);
+    function renderSlideOptions(id) {
+      select.replaceChildren();
+      orderedSlides().forEach((slide,index) => select.add(new Option(
+        `${index+1}. ${titleOf(slide)}`,slide.dataset.reviewSlide)));
+      select.value = id;
+    }
+    function syncLayoutEditor() {
+      const added = Boolean(draft.addedSlides[select.value]), request = draft.layoutRequests[select.value];
+      layoutSelect.options[0].textContent = added ? 'Laisser l’agent choisir' : 'Conserver le layout actuel';
+      layoutSelect.value = request?.layout || '';
+      const value = request?.instruction || '';
+      if (layoutInstruction.value !== value) layoutInstruction.value = value;
+      layoutInstruction.required = request?.layout === 'custom';
+      layoutInstruction.setCustomValidity('');
+      $('review-layout-description').textContent = request ? layouts.get(request.layout).description
+        : added ? 'Vous pouvez choisir une composition pour cette nouvelle slide ou laisser l’agent la proposer.'
+        : 'Choisissez une composition pour demander une autre mise en page tout en gardant le thème et le contenu.';
+      $('review-layout-reset').disabled = !request;
+      $('review-layout-status').textContent = request
+        ? 'Demande enregistrée pour cette slide. Le layout sera réalisé par l’agent après export du JSON.'
+        : 'Aucun changement de layout demandé.';
+    }
+    function saveLayoutRequest() {
+      const id = select.value;
+      layoutInstruction.setCustomValidity('');
+      if (!layoutSelect.value && layoutInstruction.value.trim()) layoutSelect.value = 'custom';
+      if (layoutSelect.value) draft.layoutRequests[id] = {layout:layoutSelect.value,instruction:layoutInstruction.value};
+      else delete draft.layoutRequests[id];
+      // Refresh hints without moving the caret in the instruction being typed.
+      syncLayoutEditor();
+      if (draft.addedSlides[id]) updatePlaceholder(id);
+      persist(); renderSummary();
+    }
+    function loadSlide() {
+      const added = draft.addedSlides[select.value];
+      comment.value = added ? added.description : draft.comments[select.value] || '';
+      panel.querySelector('label[for="review-comment"]').textContent = added ? 'Contenu souhaité pour cette nouvelle slide' : 'Commentaire pour cette slide';
+      $('review-focus-slide').disabled = Boolean(added);
+      syncLayoutEditor();
+      const index = draft.slideOrder.indexOf(select.value);
+      $('review-page').textContent = `${index+1} / ${draft.slideOrder.length}`;
+      $('review-prev').disabled = index === 0;
+      $('review-next').disabled = index === draft.slideOrder.length-1;
+      $('review-new-position').value = String(index+1);
+      $('review-delete-slide').textContent = added ? 'Annuler cette nouvelle slide' : 'Supprimer cette slide';
+      $('review-delete-slide').disabled = draft.slideOrder.length === 1;
+      $('review-delete-hint').textContent = draft.slideOrder.length === 1
+        ? 'Ajoutez une slide avant de supprimer la dernière.' : 'Suppression dans le brouillon. Une slide d’origine peut être restaurée ci-dessous.';
+    }
+    function showSlide(id) {
+      const index = draft.slideOrder.indexOf(id);
+      if (index < 0) return;
+      if (presentation?.showSlide) presentation.showSlide(index,true);
+      else if (presentation?.show) presentation.show(index);
+      else orderedSlides().forEach(slide => {
+        const visible = slide.dataset.reviewSlide === id;
+        slide.classList.toggle('active',visible); slide.classList.toggle('visible',visible);
+        slide.inert = !visible; slide.setAttribute('aria-hidden',String(!visible));
+      });
+      if (!presentation) {
+        const counter = document.getElementById('slideCounter') || document.getElementById('counter');
+        if (counter) counter.textContent = `${index+1} / ${draft.slideOrder.length}`;
+        history.replaceState(null,'',`#slide-${index+1}`);
+      }
+      select.value = id; loadSlide();
+    }
+    function applyOrder(id) {
+      const ordered = orderedSlides();
+      slideElements.forEach((slide,slideId) => {
+        if (!draft.slideOrder.includes(slideId)) {
+          slide.classList.remove('active','visible'); slide.remove();
+        }
+      });
+      ordered.forEach((slide,index) => {
+        stage.append(slide);
+        slide.querySelectorAll('.slide-number').forEach(el => { el.textContent = `${String(index+1).padStart(2,'0')} / ${ordered.length}`; });
+      });
+      if (presentation) presentation.slides = ordered;
+      renderPositions();
+      renderSlideOptions(id); showSlide(id);
+      renderDeleted();
+      overview?.sync();
+    }
+    function renderPositions() {
+      $('review-new-position').replaceChildren();
+      for (let index=0; index<=draft.slideOrder.length; index++) $('review-new-position').add(new Option(
+        `${index+1}${index === 0 ? ' · Au début' : index === draft.slideOrder.length ? ' · À la fin' : ''}`,String(index)));
+    }
+    function addSlide(event) {
+      event.preventDefault();
+      const description = $('review-new-description').value.trim();
+      if (!description) { $('review-new-description').reportValidity(); return; }
+      const position = Number($('review-new-position').value);
+      const id = `new-${crypto.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}`;
+      draft.addedSlides[id] = {description};
+      if ($('review-new-layout').value) draft.layoutRequests[id] = {layout:$('review-new-layout').value,instruction:''};
+      createPlaceholder(id);
+      draft.slideOrder.splice(position,0,id);
+      $('review-new-description').value = '';
+      $('review-new-layout').value = '';
+      applyOrder(id); persist(); renderSummary();
+      comment.focus();
+    }
+    function deleteSlide() {
+      if (draft.slideOrder.length === 1) return;
+      const id = select.value, index = draft.slideOrder.indexOf(id);
+      if (draft.addedSlides[id]) {
+        delete draft.addedSlides[id]; slideElements.get(id).remove(); slideElements.delete(id);
+        delete draft.layoutRequests[id];
+      } else {
+        draft.deletedSlides[id] = {index,beforeId:draft.slideOrder[index+1],afterId:draft.slideOrder[index-1]};
+      }
+      draft.slideOrder.splice(index,1);
+      applyOrder(draft.slideOrder[Math.min(index,draft.slideOrder.length-1)]); persist(); renderSummary();
+    }
+    function restoreSlide(id) {
+      if (!Object.hasOwn(draft.deletedSlides,id)) return;
+      const saved = draft.deletedSlides[id] || {};
+      let index = draft.slideOrder.indexOf(saved.beforeId);
+      if (index < 0 && draft.slideOrder.includes(saved.afterId)) index = draft.slideOrder.indexOf(saved.afterId)+1;
+      if (index < 0) index = Math.min(Number.isInteger(saved.index) ? saved.index : 0,draft.slideOrder.length);
+      delete draft.deletedSlides[id]; draft.slideOrder.splice(Math.max(0,index),0,id);
+      applyOrder(id); persist(); renderSummary();
+    }
+    function renderDeleted() {
+      $('review-deleted-list').replaceChildren();
+      slides.forEach((slide,index) => {
+        const id = slide.dataset.reviewSlide;
+        if (!Object.hasOwn(draft.deletedSlides,id)) return;
+        const item = document.createElement('li');
+        item.append(document.createTextNode(`Slide d’origine ${index+1} : ${titleOf(slide)} `));
+        const button = document.createElement('button'); button.textContent = 'Restaurer'; button.type = 'button';
+        button.onclick = () => restoreSlide(id); item.append(button); $('review-deleted-list').append(item);
+      });
+    }
+    function moveSlide(id,position) {
+      const from = draft.slideOrder.indexOf(id), selected = select.value;
+      if (position < 0 || position >= draft.slideOrder.length || position === from) return;
+      draft.slideOrder.splice(from,1); draft.slideOrder.splice(position,0,id);
+      applyOrder(selected); persist(); renderSummary();
+    }
+    function saveBlock(block) {
+      if (textOf(block.el) === block.beforeText) delete draft.changes[block.id];
+      else draft.changes[block.id] = {blockId:block.id, slideId:block.slideId,
+        beforeHtml:block.beforeHtml, beforeText:block.beforeText, afterText:textOf(block.el), afterHtml:block.el.innerHTML};
+      block.el.classList.toggle('review-text-changed',Boolean(draft.changes[block.id]));
+      persist(); renderSummary();
+    }
+    // A numeric URL hash denotes a position in the locally reordered deck.
+    const hashPosition = location.hash.match(/^#(?:slide-)?(\d+)$/);
+    const initialIndex = !presentation && hashPosition ? Math.max(0,Number(hashPosition[1])-1)
+      : Math.max(0,slides.findIndex(slide => slide.classList.contains('active')));
+    const initialId = draft.slideOrder[Math.min(initialIndex,draft.slideOrder.length-1)];
+    if (orderChanged() || hasStructureChanges()) applyOrder(initialId);
+    else { renderPositions(); renderSlideOptions(initialId); loadSlide(); renderDeleted(); }
+    instruction.value = draft.instruction;
+    function layoutReview() {
+      const height = window.visualViewport?.height || innerHeight;
+      const landscape = matchMedia('(min-width:761px) and (max-height:500px) and (pointer:coarse)').matches;
+      const compact = innerWidth <= 760 && height < 420;
+      document.body.classList.toggle('review-compact',compact);
+      const width = landscape ? innerWidth-404 : innerWidth;
+      const previewHeight = compact ? 0 : landscape ? height-56 : Math.min(width*9/16,height*.30);
+      const scale = Math.min(width/1920,previewHeight/1080);
+      document.documentElement.style.setProperty('--review-viewport-height',`${height}px`);
+      document.documentElement.style.setProperty('--review-preview-height',`${previewHeight}px`);
+      document.documentElement.style.setProperty('--review-transform',`translate(${(width-1920*scale)/2}px,${(previewHeight-1080*scale)/2}px) scale(${scale})`);
+      if (editingView) sizeEditingCanvas();
+    }
+    function sizeEditingCanvas() {
+      const scale = innerWidth/1920*editZoom;
+      document.documentElement.style.setProperty('--review-edit-scale',scale);
+      canvasSize.style.width=`${1920*scale}px`;canvasSize.style.height=`${1080*scale}px`;
+      $('review-edit-zoom').textContent=`${Math.round(editZoom*100)}%`;
+      $('review-edit-minus').disabled=editZoom<=1;$('review-edit-plus').disabled=editZoom>=6;
+    }
+    function setEditingView(value, element) {
+      editingView=Boolean(value && active); document.body.classList.toggle('review-text-focus',editingView);
+      editToolbar.hidden=!editingView;
+      if (editingView) {
+        sizeEditingCanvas();
+        if(element)requestAnimationFrame(()=>element.scrollIntoView({block:'center',inline:'center'}));
+      } else {
+        if(document.activeElement?.closest('[contenteditable=true]'))document.activeElement.blur();
+        const viewport=stage.parentElement;viewport.scrollLeft=0;viewport.scrollTop=0;
+        if(active)$('review-focus-slide').focus({preventScroll:true});
+      }
+    }
+    function changeZoom(delta) {
+      const viewport=stage.parentElement,old=editZoom;
+      editZoom=Math.max(1,Math.min(6,editZoom+delta));sizeEditingCanvas();
+      viewport.scrollLeft=(viewport.scrollLeft+viewport.clientWidth/2)*editZoom/old-viewport.clientWidth/2;
+      viewport.scrollTop=(viewport.scrollTop+viewport.clientHeight/2)*editZoom/old-viewport.clientHeight/2;
+    }
+    layoutReview(); addEventListener('resize',layoutReview);
+    window.visualViewport?.addEventListener('resize',layoutReview);
+    function persist() {
+      draft.updatedAt = new Date().toISOString();
+      try { localStorage.setItem(key, JSON.stringify(draft)); storageError = false; } catch { storageError = true; }
+      $('review-status').textContent = storageError ? 'Sauvegarde locale indisponible. Exportez votre révision avant de fermer.' : 'Brouillon sauvegardé dans ce navigateur. Le dépôt reste inchangé.';
+    }
+    function renderSummary() {
+      const changes = Object.values(draft.changes), comments = Object.keys(draft.comments);
+      $('review-summary').textContent = `${changes.length} correction(s) · ${comments.length} slide(s) commentée(s)${orderChanged() ? ' · ordre modifié' : ''}${hasStructureChanges() ? ` · ${Object.keys(draft.addedSlides).length} ajout(s) · ${Object.keys(draft.deletedSlides).length} suppression(s)` : ''}${layoutRequests().length ? ` · ${layoutRequests().length} layout(s) demandé(s)` : ''}`;
+      $('review-list').replaceChildren();
+      orderedSlides().forEach((slide,index) => {
+        const id = slide.dataset.reviewSlide, count = changes.filter(c => c.slideId === id).length;
+        if (!count && !draft.comments[id] && !draft.addedSlides[id] && !draft.layoutRequests[id]) return;
+        const item = document.createElement('li');
+        item.textContent = draft.addedSlides[id] ? `Nouvelle slide ${index+1} : ${draft.addedSlides[id].description}`
+          : `Slide ${index+1} : ${count} correction(s)${draft.comments[id] ? ' — '+draft.comments[id] : ''}`;
+        const edits = changes.filter(change => change.slideId === id);
+        edits.forEach(change => {
+          const detail = document.createElement('p');
+          const before=document.createElement('del'),after=document.createElement('ins');
+          before.textContent=change.beforeText;after.textContent=change.afterText;
+          before.setAttribute('aria-label','Avant');after.setAttribute('aria-label','Après');detail.append(before,after);
+          item.append(detail);
+        });
+        if (draft.layoutRequests[id]) {
+          const request = draft.layoutRequests[id], detail = document.createElement('p');
+          detail.textContent = `Layout demandé : ${layouts.get(request.layout).label}${request.instruction ? ' — '+request.instruction : ''}`;
+          item.append(detail);
+        }
+        $('review-list').append(item);
+      });
+    }
+    function setActive(value = !active) {
+      active = value; document.body.classList.toggle('reviewing', active); panel.hidden = !active;
+      if(!active){if(overview?.isOpen)overview.close();setEditingView(false);}
+      blocks.forEach(({el}) => active ? el.setAttribute('contenteditable','true') : el.removeAttribute('contenteditable'));
+      toggle.textContent = active ? 'Quitter la révision' : 'Réviser · E'; toggle.setAttribute('aria-expanded',String(active));
+      if (active) { layoutReview(); panelPosition.refresh(); select.value = current().dataset.reviewSlide; loadSlide(); }
+      if (!active) { persist(); toggle.focus(); }
+    }
+    function exportReview() {
+      if(overview?.isOpen)overview.close();
+      if(editingView)setEditingView(false);
+      const empty = Object.keys(draft.addedSlides).find(id => !draft.addedSlides[id].description.trim());
+      if (empty) {
+        setActive(true); showSlide(empty); comment.focus();
+        comment.setCustomValidity('Décrivez le contenu souhaité pour cette nouvelle slide.'); comment.reportValidity(); return;
+      }
+      const requestedLayouts = layoutRequests();
+      const incomplete = requestedLayouts.find(request => request.layout === 'custom' && !request.instruction.trim());
+      if (incomplete) {
+        setActive(true); showSlide(incomplete.slideId); $('review-layout-editor').open = true;
+        layoutInstruction.focus(); layoutInstruction.setCustomValidity('Décrivez la mise en page souhaitée.');
+        layoutInstruction.reportValidity(); return;
+      }
+      persist();
+      const payload = {schemaVersion:requestedLayouts.length ? 3 : hasStructureChanges() ? 2 : 1, kind:'deck-review', exportedAt:new Date().toISOString(),
+        deck:{...config, title:document.title, url:location.href.split('#')[0]},
+        startedAt:draft.startedAt, instruction:draft.instruction,
+        slideOrder:[...draft.slideOrder],
+        ...(requestedLayouts.length ? {layoutRequests:requestedLayouts} : {}),
+        ...(hasStructureChanges() ? {
+          addedSlides:draft.slideOrder.filter(id => draft.addedSlides[id]).map(slideId => ({slideId,...draft.addedSlides[slideId]})),
+          deletedSlides:slides.filter(slide => Object.hasOwn(draft.deletedSlides,slide.dataset.reviewSlide)).map(slide => ({
+            slideId:slide.dataset.reviewSlide, slideNumber:originalOrder.indexOf(slide.dataset.reviewSlide)+1, title:titleOf(slide)})),
+        } : {}),
+        agentInstructions:'Comparer la source à sourceHash et aux textes avant modification. En v2 et v3, créer les slides de addedSlides à partir de description et supprimer uniquement celles de deletedSlides lorsque ces champs sont présents. Les identifiants new- désignent des créations. Appliquer slideOrder comme ordre final des slides conservées et créées ; slideNumber indique la position dans la source d’origine. En v3, appliquer chaque demande de layoutRequests à sa slideId : layout désigne la composition et instruction précise son traitement ; auto laisse le choix à l’agent, custom exige une description. Conserver le thème validé, le contenu, les identifiants des slides conservées et toutes les corrections directes lors du changement de layout. Les demandes des slides supprimées ne doivent pas être appliquées. Interpréter les commentaires, signaler les conflits sans écraser les changements plus récents. Refuser explicitement une version de schéma non comprise. Proposer les modifications dans les fichiers sources et résumer les demandes traitées et restantes.',
+        slides:slides.map((slide,index) => ({slideId:slide.dataset.reviewSlide, slideNumber:index+1,
+          title:(slide.querySelector('h1,h2,h3')?.textContent || '').trim(),
+          comment:draft.comments[slide.dataset.reviewSlide] || '',
+          changes:Object.values(draft.changes).filter(c => c.slideId === slide.dataset.reviewSlide).map(({afterHtml, ...change}) => change)}))};
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+      const link = document.createElement('a'); link.href=url; link.download=`${config.deckId}-revision.json`; link.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    }
+    toggle.onclick = () => setActive(); $('review-close').onclick = () => setActive(false); $('review-export').onclick = exportReview;
+    select.onchange = () => showSlide(select.value);
+    $('review-prev').onclick = () => showSlide(draft.slideOrder[draft.slideOrder.indexOf(select.value)-1]);
+    $('review-next').onclick = () => showSlide(draft.slideOrder[draft.slideOrder.indexOf(select.value)+1]);
+    overview=window.createDeckReviewOverview({
+      slides:()=>orderedSlides().map(slide=>({id:slide.dataset.reviewSlide,title:titleOf(slide),node:slide,
+        added:Boolean(draft.addedSlides[slide.dataset.reviewSlide]),changed:Object.values(draft.changes).some(change=>change.slideId===slide.dataset.reviewSlide),layout:Boolean(draft.layoutRequests[slide.dataset.reviewSlide])})),
+      current:()=>select.value,orderChanged,move:moveSlide,
+      select:id=>showSlide(id),
+      restoreOrder:order=>{const id=select.value;draft.slideOrder=[...order];applyOrder(id);persist();renderSummary();},
+      reset:()=>{const id=select.value;draft.slideOrder=defaultOrder();applyOrder(id);persist();renderSummary();}
+    });
+    $('review-open-overview').onclick=()=>overview.open($('review-open-overview'));
+    $('review-focus-slide').onclick=()=>setEditingView(true);
+    $('review-edit-back').onclick=()=>setEditingView(false);
+    $('review-edit-minus').onclick=()=>changeZoom(-.5);$('review-edit-plus').onclick=()=>changeZoom(.5);
+    $('review-add-form').onsubmit = addSlide;
+    $('review-delete-slide').onclick = deleteSlide;
+    layoutSelect.onchange = () => {
+      if (!layoutSelect.value) layoutInstruction.value = '';
+      saveLayoutRequest();
+    };
+    layoutInstruction.oninput = saveLayoutRequest;
+    $('review-layout-reset').onclick = () => {
+      layoutSelect.value = ''; layoutInstruction.value = ''; saveLayoutRequest();
+    };
+    comment.oninput = () => {
+      comment.setCustomValidity('');
+      if (draft.addedSlides[select.value]) {
+        draft.addedSlides[select.value].description = comment.value; updatePlaceholder(select.value);
+        select.selectedOptions[0].textContent = `${draft.slideOrder.indexOf(select.value)+1}. ${titleOf(slideElements.get(select.value))}`;
+      } else if(comment.value.trim()) draft.comments[select.value] = comment.value;
+      else delete draft.comments[select.value];
+      persist(); renderSummary();
+    };
+    instruction.oninput = () => { draft.instruction = instruction.value; persist(); };
+    // Follow presentation navigation without rebuilding the panel on every animation.
+    new MutationObserver(() => {
+      const id = current().dataset.reviewSlide;
+      if (select.value !== id) { select.value=id; loadSlide(); }
+    }).observe(stage,{subtree:true,attributes:true,attributeFilter:['class']});
+    document.addEventListener('paste', event => {
+      if (active && event.target.isContentEditable) { event.preventDefault(); document.execCommand('insertText',false,event.clipboardData.getData('text/plain')); }
+    });
+    api = {toggle:setActive, export:exportReview,edit:setEditingView,positionKey:event=>panelPosition.key(event),get editingView(){return editingView;},
+      get overviewOpen(){return overview?.isOpen;},overviewKey:event=>overview.key(event),get active(){return active;}, navigate(key) {
+      if (presentation) return false;
+      const index = draft.slideOrder.indexOf(current().dataset.reviewSlide);
+      const next = ['ArrowRight','ArrowDown',' ','PageDown'].includes(key) ? index+1
+        : ['ArrowLeft','ArrowUp','PageUp'].includes(key) ? index-1 : key === 'Home' ? 0 : key === 'End' ? draft.slideOrder.length-1 : null;
+      if (next === null) return false;
+      showSlide(draft.slideOrder[Math.max(0,Math.min(next,draft.slideOrder.length-1))]); return true;
+    }};
+    renderSummary();
+    $('review-status').textContent = storageError ? 'Brouillon local illisible ou indisponible : exportez avant de fermer.' : 'Brouillon local · aucune modification du dépôt.';
+  });
+})();
+
+/* Shared player chrome, outside the teaching canvas; no remote dependency. */
+(() => {
+  'use strict';
+  document.addEventListener('DOMContentLoaded', () => {
+    const stage = document.getElementById('deckStage');
+    const controls = [...document.querySelectorAll('.deck-controls,.deck-hud,.hud-controls,.hud')]
+      .find(node => !stage?.contains(node));
+    if (!stage || !controls) return;
+    // A downloaded HTML copy may already contain the player around its controls.
+    document.getElementById('deck-player-style')?.remove();
+    const style = document.createElement('style'); style.id='deck-player-style';
+    style.textContent = `
+      :root{--deck-player-height:calc(52px + env(safe-area-inset-bottom,0px))}
+      body.deck-player-ready .deck-viewport{position:fixed;inset:0 0 var(--deck-player-height);width:100%;height:calc(100dvh - var(--deck-player-height))}
+      @media screen{
+        body.deck-player-ready:not(.reviewing) #deckStage{transform:var(--deck-player-transform)!important;transform-origin:0 0}
+      }
+      #deck-player{position:fixed;inset:auto 0 0;height:var(--deck-player-height);padding:3px max(10px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;z-index:1000;background:#071a38;color:#c4d6ef;border-top:1px solid #263c5c;font:13px/1.4 'IBM Plex Sans',system-ui,sans-serif;box-sizing:border-box}
+      #deck-player *{box-sizing:border-box}
+      #deck-player .deck-player-controls{position:relative!important;z-index:0!important;inset:auto!important;transform:none!important;display:flex!important;flex:1;min-width:0;width:auto!important;max-width:none!important;height:44px!important;min-height:0!important;gap:8px;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow-x:auto;scrollbar-width:none;justify-content:center;white-space:nowrap;color:inherit!important}
+      #deck-player .deck-player-controls::-webkit-scrollbar{display:none}
+      #deck-player .hud-group{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+      #deck-player button,#deck-player a{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:40px;min-height:40px;height:40px;padding:6px 9px;border:1px solid transparent;border-radius:4px;background:transparent;color:inherit;font:13px/1.3 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:none;letter-spacing:normal;text-transform:none}
+      #deck-player button:hover,#deck-player a:hover{background:#163152;color:#fff}
+      #deck-player :focus-visible{outline:2px solid #a6c8ff;outline-offset:-2px}
+      #deck-player button:disabled{opacity:.35;cursor:default}
+      #deck-player #review-toggle{position:static;inset:auto;min-width:90px;margin:0;border:1px solid #344c6c;box-shadow:none;font-size:13px}
+      #deck-player #slideCounter,#deck-player #counter,#deck-player #count{font:12px/1.4 'IBM Plex Mono',monospace;color:#a9bed9;white-space:nowrap}
+      #deck-player .hint,body.deck-player-ready .key-hint,body.deck-player-ready .hud-hint{display:none!important}
+      #deck-player .course-save{position:static!important;inset:auto!important;transform:none!important}
+      #deck-home{position:relative;z-index:1;touch-action:manipulation}
+      #deck-home svg{width:18px;height:18px;pointer-events:none}
+      body.deck-player-ready .progress-track,body.deck-player-ready .hud-progress-track,body.deck-player-ready .hud>.progress,body.deck-player-ready #progress-bar{display:none!important}
+      #deck-player-progress{position:absolute;inset:0 0 auto;height:2px;background:transparent;pointer-events:none}
+      #deck-player-progress-fill{height:100%;background:#7899c3;transition:width .2s ease}
+      @media screen and (min-width:761px) and (min-height:501px),screen and (min-width:761px) and (pointer:fine){
+        body.deck-player-ready.reviewing:not(.review-text-focus) #deckStage{transform:var(--deck-player-transform)!important}
+      }
+      @media screen and (max-width:760px),screen and (max-height:500px) and (pointer:coarse){
+        #deck-player{gap:4px;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+        #deck-player .deck-player-controls{justify-content:flex-start;gap:4px}
+        #deck-player .hud-group{gap:4px}
+        body.deck-player-ready.reviewing #deck-player{display:none}
+        body.deck-player-ready.reviewing .deck-viewport{height:var(--review-preview-height)}
+      }
+      @media(prefers-reduced-motion:reduce){#deck-player-progress-fill{transition:none}}
+      @media print{#deck-player{display:none!important}body.deck-player-ready .deck-viewport{position:static!important;inset:auto!important;height:auto!important}}
+    `;
+    document.head.append(style);
+    const existing=document.getElementById('deck-player');
+    const player = existing || document.createElement('footer');
+    // Keep controls before their inline controller when this DOM is saved as HTML.
+    if(!existing)controls.before(player);
+    player.id='deck-player'; player.setAttribute('aria-label','Lecteur du diaporama');
+    player.querySelectorAll('#deck-home,#deck-player-progress').forEach(node=>node.remove());
+    const home=document.createElement('a');home.id='deck-home';
+    const published=/\/(?:s\d{2}|tp)\/[^/]+\/slides\.html$/.test(location.pathname)
+      && !/\/(?:teacher\/slides|starter\/tp)\//.test(location.pathname);
+    home.href=published && /^https?:$/.test(location.protocol)
+      ? new URL('../../index.html',location.href).href : 'https://gbaratie.github.io/tnsi-2027-slides/';
+    home.title='Tous les decks';home.setAttribute('aria-label','Revenir au sommaire de tous les decks');
+    home.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+    // A Home Screen web app must not rely only on a synthesized mouse click.
+    let leaving=false,touch=null;
+    const navigateHome=()=>{
+      if(leaving)return;leaving=true;
+      const go=()=>location.assign(home.href);
+      const fullscreen=document.fullscreenElement || document.webkitFullscreenElement;
+      const exit=document.exitFullscreen || document.webkitExitFullscreen;
+      if(fullscreen && typeof exit==='function'){
+        try{Promise.resolve(exit.call(document)).then(go,go);}catch{go();}
+      }else go();
+    };
+    home.addEventListener('click',event=>{
+      if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();navigateHome();
+    });
+    home.addEventListener('touchstart',event=>{
+      touch=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY,moved:false}:null;
+    },{passive:true});
+    home.addEventListener('touchmove',event=>{
+      if(touch && event.touches.length===1){
+        const point=event.touches[0];
+        touch.moved ||= Math.hypot(point.clientX-touch.x,point.clientY-touch.y)>12;
+      }else touch=null;
+    },{passive:true});
+    home.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
+    home.addEventListener('touchend',event=>{
+      const start=touch;touch=null;
+      if(!start || event.touches.length)return;
+      const point=event.changedTouches[0];
+      if(event.cancelable)event.preventDefault();
+      if(!start.moved && Math.hypot(point.clientX-start.x,point.clientY-start.y)<=12)navigateHome();
+    },{passive:false});
+    // Keep toolbar interactions out of legacy, window-level slide swipe handlers.
+    for(const type of ['touchstart','touchmove','touchend','touchcancel']){
+      player.addEventListener(type,event=>event.stopPropagation(),{passive:true});
+    }
+    addEventListener('pageshow',()=>{leaving=false;touch=null;});
+    controls.classList.add('deck-player-controls');
+    document.querySelectorAll('.course-save').forEach(button=>{if(!stage.contains(button))controls.append(button);});
+    player.prepend(home);player.append(controls);
+    const review=document.getElementById('review-toggle');if(review)player.append(review);
+    const progress=document.createElement('div');progress.id='deck-player-progress';
+    progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Position dans le diaporama');progress.setAttribute('aria-valuemin','1');
+    const fill=document.createElement('div');fill.id='deck-player-progress-fill';progress.append(fill);player.append(progress);
+    document.body.classList.add('deck-player-ready');
+    function fit(){
+      const height=Math.max(1,(window.visualViewport?.height || innerHeight)-player.getBoundingClientRect().height);
+      const scale=Math.min(innerWidth/1920,height/1080);
+      document.documentElement.style.setProperty('--deck-player-transform',`translate(${(innerWidth-1920*scale)/2}px,${(height-1080*scale)/2}px) scale(${scale})`);
+    }
+    function update(){
+      const slides=[...stage.querySelectorAll('.slide')],index=Math.max(0,slides.findIndex(slide=>slide.classList.contains('active')));
+      fill.style.width=`${100*(index+1)/Math.max(1,slides.length)}%`;
+      progress.setAttribute('aria-valuemax',slides.length);progress.setAttribute('aria-valuenow',index+1);
+      progress.setAttribute('aria-valuetext',`Diapositive ${index+1} sur ${slides.length}`);
+    }
+    new MutationObserver(update).observe(stage,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    new ResizeObserver(fit).observe(player);addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+    fit();update();
+  });
+})();
+</script>
+<!-- deck-review:end -->
+</head>
+<body>
+  <div class="deck-viewport"><main class="deck-stage" id="deckStage">
+    <section class="slide s-dark active unsplash-cover" data-photo-source="unsplash" data-review-slide="s-a6dd6c5fffde" data-review-node="b-c05cc819e6ad"><img alt="Poste de développement" class="cover-photo" src="../assets/photos/coding-florian-olivo.jpg"/><div aria-hidden="true" class="cover-veil" data-review-node="b-27c84d674de9"></div><div class="cover-credit" data-review-node="b-3b69313bcf2f">Photo Florian Olivo / Unsplash</div><div class="grid-lines" data-review-node="b-c980fed205ee"></div><div class="slide-inner" data-review-node="b-b3e223307c63"><div class="chrome" data-review-node="b-2a5740f8cdc0"><span data-review-node="b-97f7f1771517">TNSI · TP S1</span><span data-review-node="b-627bdaf832c5">01 / 20</span></div><div class="kicker reveal" data-review-node="b-95d541b3c1b8">Mission de la séance · hands-on</div><h1 class="reveal" data-review-node="b-dbeb20fe5414">Installer. Lancer.<br/>Personnaliser.</h1><p class="lead reveal" data-review-node="b-cddd11bfcc66">Chaque poste fait tourner le starter en local, sans clé ni réseau, puis le groupe pousse sa vitrine sur son fork.</p><div class="footer" data-review-node="b-03a050ac6754"><span data-review-node="b-d94db589bb7a">Votre domaine · votre fork</span><span data-review-node="b-aa80b37021f3">→ pour commencer</span></div></div></section>
+<section class="slide s-light" data-review-slide="s-372c0c3d5664" data-review-node="b-ce1a03f2b5f9"><div class="slide-inner" data-review-node="b-47989b337be5"><div class="chrome" data-review-node="b-59b07dcc2137"><span data-review-node="b-3b564e11f00c">S1 · point de départ</span><span class="page-number" data-review-node="b-1ddaf29c9d27">02 / 20</span></div><div class="kicker reveal" data-review-node="b-c8ddc7cdecd0">Point de départ · où vous en étiez</div><h2 class="reveal" data-review-node="b-cc736b2f16ac">Avant de commencer : un poste, un compte GitHub, un terminal.</h2><div class="flow reveal" data-review-node="b-51a90dddeffd"><div class="flow-node" data-review-node="b-8be43b218693">Ordinateur<br/>macOS, Linux,<br/>Windows</div><div class="flow-arrow" data-review-node="b-fe77da238213">→</div><div class="flow-node" data-review-node="b-8382be932e0c">Terminal<br/>+ Git</div><div class="flow-arrow" data-review-node="b-e3032da59aa9">→</div><div class="flow-node" data-review-node="b-779a8854ec2c">Compte<br/>GitHub</div><div class="flow-arrow" data-review-node="b-d3fa88598c06">→</div><div class="flow-node" data-review-node="b-934017ece002">Éditeur<br/>VS Code ou autre</div></div><div class="checklist reveal" data-review-node="b-5301b187efe2"><div class="check" data-review-node="b-5eb43b1c6c43">Droits suffisants pour installer un outil en mode utilisateur.</div><div class="check" data-review-node="b-f0479aab6371">Environ 2 Go libres pour Python et les dépendances.</div><div class="check" data-review-node="b-5a05263eb480">Réseau ouvert vers GitHub et PyPI (éviter le VPN d’entreprise).</div><div class="check" data-review-node="b-65973715dfde">Aucune clé API nécessaire aujourd’hui.</div></div><div class="command reveal" style="margin-top:28px" data-review-node="b-0f87ab4408bf">git --version</div><div class="footer" data-review-node="b-ce0fb117a3ee"><span data-review-node="b-1bb07d96b24a">Pas de Git ? Installez-le avant la séance, ou travaillez en binôme</span><span data-review-node="b-f9c712102720">Vérifier avant de commencer</span></div></div></section>
+<section class="slide s-dark" data-review-slide="s-e3c4a0cb3128" data-review-node="b-0d2b752e9d0a"><div class="slide-inner" data-review-node="b-af6e139549f9"><div class="chrome" data-review-node="b-6b9f85d341dc"><span data-review-node="b-709508f51d2c">S1 · parcours</span><span class="page-number" data-review-node="b-efb621cd5850">03 / 20</span></div><div class="kicker reveal" data-review-node="b-b21c808dcbd7">Parcours de la séance · où on va</div><h2 class="reveal" data-review-node="b-e4121875370a">Cinq étapes, du poste vide à la vitrine en ligne.</h2><div class="flow reveal" data-review-node="b-6f830cb1d92c"><div class="flow-node" data-review-node="b-9d44f775813d"><span style="font:500 20px var(--mono);color:#78a9ff" data-review-node="b-c08896eb684c">1 · 10 min</span><br/>Installer uv</div><div class="flow-arrow" data-review-node="b-d04b36bad3d2">→</div><div class="flow-node" data-review-node="b-b8c5f6558bf6"><span style="font:500 20px var(--mono);color:#78a9ff" data-review-node="b-5ed6d92f342c">2 · 10 min</span><br/>Forker et cloner</div><div class="flow-arrow" data-review-node="b-e9458a98866b">→</div><div class="flow-node" data-review-node="b-2409eae1c2ea"><span style="font:500 20px var(--mono);color:#78a9ff" data-review-node="b-30317f3342cf">3 · 10 min</span><br/>Installer et tester</div><div class="flow-arrow" data-review-node="b-72cbc89f9400">→</div><div class="flow-node" data-review-node="b-c5ad4707def6"><span style="font:500 20px var(--mono);color:#78a9ff" data-review-node="b-da88236d5395">4 · 10 min</span><br/>Lancer l’application</div><div class="flow-arrow" data-review-node="b-72e67f3e0688">→</div><div class="flow-node" data-review-node="b-eecf3186d401"><span style="font:500 20px var(--mono);color:#78a9ff" data-review-node="b-fb23ca5a2b6f">5 · 20 min</span><br/>Personnaliser la vitrine</div></div><div class="checklist reveal" data-review-node="b-9f55eb3d250c"><div class="check" data-review-node="b-898ecfd47f84">Jalon 1 : uv --version répond sur chaque poste.</div><div class="check" data-review-node="b-e7dd4441279e">Jalon 2 : uv run pytest est vert partout.</div><div class="check" data-review-node="b-91829c631b33">Jalon 3 : l’application s’ouvre sur localhost:8501.</div><div class="check" data-review-node="b-7aeb83e67538">Jalon 4 : la vitrine du groupe est poussée sur le fork.</div></div><div class="footer" data-review-node="b-c66862deb44b"><span data-review-node="b-bd1c799a1fae">Durées indicatives · 60 min de projet</span><span data-review-node="b-6abbf0d6484d">Une étape = une explication + un atelier</span></div></div></section>
+<section class="slide s-light" data-review-slide="s-2a1ac276f3a4" data-review-node="b-90c77301784f"><div class="slide-inner" data-review-node="b-e8cab7c07b01"><div class="chrome" data-review-node="b-1a85b9efed5c"><span data-review-node="b-696cd9ffdfb2">S1 · résultat attendu</span><span data-review-node="b-ed64ce03d694">04 / 20</span></div><div class="kicker reveal" data-review-node="b-9fd3a885e383">La cible</div><h2 class="reveal" data-review-node="b-5ef4e0eaf669">À la fin, chaque membre peut lancer l’application, et le sujet du groupe est en ligne.</h2><div class="cards reveal" data-review-node="b-e0ea27f440d1"><div class="info-card" data-review-node="b-64d288d4af95"><span class="badge" data-review-node="b-d809733254d4">Poste</span><h3 style="margin-top:22px" data-review-node="b-be3199f69282">Prêt</h3><p data-review-node="b-c1f346295e34">uv, Python 3.12 et les dépendances installés ; tests verts.</p></div><div class="info-card" data-review-node="b-f846e768b1fe"><span class="badge" data-review-node="b-08b43e3f9d04">Fork</span><h3 style="margin-top:22px" data-review-node="b-e4591654d3e7">Vivant</h3><p data-review-node="b-3e6ddb6b977e">Un dépôt par groupe, cloné par chaque membre, un premier commit poussé.</p></div><div class="info-card" data-review-node="b-abcd7ab3ab69"><span class="badge" data-review-node="b-f7138ebea289">Vitrine</span><h3 style="margin-top:22px" data-review-node="b-6ac3bc5a3ec7">Cadrée</h3><p data-review-node="b-87d4d11b77c4">Problème, utilisateurs, données et quatre questions types.</p></div></div><div class="footer" data-review-node="b-c401d5011977"><span data-review-node="b-55899c1be680">Critère clé : tout fonctionne sans clé API</span><span data-review-node="b-2d0ce312cec0">Checkpoint 0</span></div></div></section>
+<section class="slide s-light" data-review-slide="s-0d47ad09c0f2" data-review-node="b-37323a2288a4"><div class="slide-inner" data-review-node="b-d51d0cdb73af"><div class="chrome" data-review-node="b-3cf8a5ae7765"><span data-review-node="b-a795e29ba600">Étape 1 · outillage</span><span class="page-number" data-review-node="b-dab87fdc1211">05 / 20</span></div><div class="kicker reveal" data-review-node="b-ad9a2166c83f">Théorie · un seul outil pour Python</div><h2 class="reveal" data-review-node="b-0ebe032bfe9e">uv installe Python et les paquets, identiques pour tous.</h2><div class="flow reveal" data-review-node="b-0bd925dbcccc"><div class="flow-node" data-review-node="b-8b62d06d2524">pyproject.toml<br/>ce que l’on veut</div><div class="flow-arrow" data-review-node="b-b6194c557adf">→</div><div class="flow-node" style="border-color:#4589ff" data-review-node="b-2926b7923579">uv.lock<br/>versions exactes</div><div class="flow-arrow" data-review-node="b-a13d701482b8">→</div><div class="flow-node" data-review-node="b-d795164287de">.venv<br/>Python 3.12 isolé</div><div class="flow-arrow" data-review-node="b-10105a86b7e8">→</div><div class="flow-node" data-review-node="b-90c8b17175e0">uv run<br/>lance dans .venv</div></div><div class="checklist reveal" data-review-node="b-d65a3482ee44"><div class="check" data-review-node="b-01bf68f079cc">Pas de pip ni de venv à activer : <code data-review-node="b-56df625e0f39">uv run</code> s’en charge.</div><div class="check" data-review-node="b-1c27b555bdb7">Le verrou rend l’installation reproductible sur chaque poste.</div><div class="check" data-review-node="b-4dd5c8a70d10">Les extras (rag, agent, api, graph) s’ajoutent séance après séance.</div><div class="check" data-review-node="b-2fe82ff544c1"><code data-review-node="b-93f77065389a">.venv</code> n’est jamais versionné.</div></div><div class="footer" data-review-node="b-d2161b2520fc"><span data-review-node="b-287f95ae0ba5">Même résultat sur macOS, Linux et Windows</span><span data-review-node="b-4f96cf455cb5">Théorie</span></div></div></section>
+<section class="slide workshop s-dark" data-review-slide="s-a47fb73274d5" data-review-node="b-ff10ea2c4cc5"><div class="workshop-inner" data-review-node="b-dbff8332c52c"><div class="chrome" data-review-node="b-f4a8d99ca8f2"><span data-review-node="b-594870ddea9d">TNSI · TP guidé</span><span class="page-number" data-review-node="b-19dbd71e2e50">06 / 20</span></div><div class="kicker" data-review-node="b-faff3e14b00d">Atelier · installer uv</div><h2 data-review-node="b-1532ee335de0">Installez uv une fois, puis vérifiez la version.</h2><div class="work-body" data-review-node="b-7867a1d5161f"><div class="guide-layout" data-review-node="b-6a77fe419aa8"><ol class="guide-steps" data-review-node="b-2d50234d2ff9"><li data-review-node="b-7280d96c266d"><div data-review-node="b-e565c6019114"><h3 data-review-node="b-d7991386dc97">Ouvrir un terminal</h3><p data-review-node="b-19bcd8e99936">macOS : Terminal. Windows : PowerShell. Linux : votre terminal habituel.</p></div></li><li data-review-node="b-8b40e961bb9e"><div data-review-node="b-31a0501d184b"><h3 data-review-node="b-88c9f1009c75">Lancer l’installeur officiel</h3><p data-review-node="b-e2e5e497707f">Une ligne selon le système, ci-contre. Aucun droit administrateur requis.</p></div></li><li data-review-node="b-598230c985bb"><div data-review-node="b-f9958d1f3961"><h3 data-review-node="b-7f95a7b4af7e">Fermer et rouvrir le terminal</h3><p data-review-node="b-0ed055d440c4">Puis <code data-review-node="b-a85bbb5dff27">uv --version</code> doit afficher un numéro de version.</p></div></li></ol><aside class="code-panel" data-review-node="b-1ffb4225305f"><div class="file-label" data-review-node="b-780bd09ea0d0">À LANCER · une seule fois</div><pre data-review-node="b-7e247d2a10d1"><code data-review-node="b-24603b78f6fe"># macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c \
+  &quot;irm https://astral.sh/uv/install.ps1 | iex&quot;
+
+uv --version</code></pre><p class="check-note" data-review-node="b-e80a65021316"><strong data-review-node="b-bb3ab870c646">Vérifier.</strong> Si <code data-review-node="b-1fed18caf79f">uv</code> reste introuvable, c’est presque toujours le terminal à rouvrir.</p></aside></div></div><div class="footer" data-review-node="b-5ea3d711e8d1"><span data-review-node="b-ffc70362ed27">Autres méthodes : docs.astral.sh/uv</span><span data-review-node="b-7b146f2789ec">Votre domaine · vos preuves</span></div></div></section>
+<section class="slide s-dark" data-review-slide="s-f9cc7ada5110" data-review-node="b-6c6ed3832653"><div class="slide-inner" data-review-node="b-32f373b3a077"><div class="chrome" data-review-node="b-ba68a16d3ef6"><span data-review-node="b-1e2a649cc562">Étape 2 · dépôt du groupe</span><span class="page-number" data-review-node="b-9a346207f2d8">07 / 20</span></div><div class="kicker reveal" data-review-node="b-6f1859ad9038">Théorie · fork, clone, commit, push</div><h2 class="reveal" data-review-node="b-958413d336f4">Un fork par groupe ; chaque membre clone le même dépôt.</h2><div class="flow reveal" data-review-node="b-302d654a1ecf"><div class="flow-node" data-review-node="b-a9db3e46d0bc">Dépôt modèle<br/>tnsi-2027-starter</div><div class="flow-arrow" data-review-node="b-3db514c8004d">→</div><div class="flow-node" style="border-color:#4589ff" data-review-node="b-3735e7c06a72">Fork<br/>du groupe</div><div class="flow-arrow" data-review-node="b-b2ddaa8414bc">→</div><div class="flow-node" data-review-node="b-2a847855d065">Clone local<br/>sur chaque poste</div><div class="flow-arrow" data-review-node="b-c875f827eee4">→</div><div class="flow-node" data-review-node="b-31b526901927">Commit<br/>local</div><div class="flow-arrow" data-review-node="b-058c891fa204">→</div><div class="flow-node" data-review-node="b-3c4a241904bf">Push<br/>vers le fork</div></div><div class="checklist reveal" data-review-node="b-37b5df484f40"><div class="check" data-review-node="b-d92605443513">Le fork appartient au groupe : vous y poussez librement.</div><div class="check" data-review-node="b-8598f0f9f627">Inviter les membres comme collaborateurs du fork.</div><div class="check" data-review-node="b-3b855679103a">Petits commits, messages clairs, à tour de rôle.</div><div class="check" data-review-node="b-e580efc58d20">Ne jamais pousser .env, une clé ou des données d’entreprise.</div></div><div class="footer" data-review-node="b-58aa43c5cfc8"><span data-review-node="b-362f36c0fc2a">Le dépôt modèle ne reçoit jamais vos commits</span><span data-review-node="b-add75f252733">Théorie</span></div></div></section>
+<section class="slide workshop s-dark" data-review-slide="s-bc968448420f" data-review-node="b-32739ace4b1c"><div class="workshop-inner" data-review-node="b-0b9f223ef635"><div class="chrome" data-review-node="b-8b5c515b90cc"><span data-review-node="b-4cda1e47b33c">TNSI · TP guidé</span><span class="page-number" data-review-node="b-133246dab393">08 / 20</span></div><div class="kicker" data-review-node="b-5f23ec652910">Atelier · forker et cloner</div><h2 data-review-node="b-45dbe0db25e1">Un membre forke, tout le monde clone le fork.</h2><div class="work-body" data-review-node="b-b5e27aedac4f"><div class="guide-layout" data-review-node="b-0a1522f4aadf"><ol class="guide-steps" data-review-node="b-75ccdfb4f6f4"><li data-review-node="b-19b5bc005712"><div data-review-node="b-f4fdd025609b"><h3 data-review-node="b-cf1ad4cfca27">Forker le dépôt modèle</h3><p data-review-node="b-527184887d19">Bouton <strong data-review-node="b-66596e78d9fb">Fork</strong> sur GitHub, depuis le compte d’un membre.</p></div></li><li data-review-node="b-416055441a9c"><div data-review-node="b-d752390a00ba"><h3 data-review-node="b-76de1c68120a">Inviter le groupe</h3><p data-review-node="b-a3798eb1d3f6">Settings → Collaborators : ajouter chaque membre.</p></div></li><li data-review-node="b-29ea03ef8548"><div data-review-node="b-cfee27200ab0"><h3 data-review-node="b-a80e2ce10077">Cloner le fork</h3><p data-review-node="b-12cafcc3f6a5">Chaque membre clone <em data-review-node="b-57037bc46660">le fork</em>, pas le dépôt modèle, puis vérifie <code data-review-node="b-af8d7bc3bd0c">origin</code>.</p></div></li></ol><aside class="code-panel" data-review-node="b-7737ef2465a3"><div class="file-label" data-review-node="b-309228d99418">À LANCER · chaque membre</div><pre data-review-node="b-5cff61c318dd"><code data-review-node="b-0315075fefe2">git clone https://github.com/&lt;votre-compte&gt;/\
+  tnsi-2027-starter.git
+cd tnsi-2027-starter
+git remote -v</code></pre><p class="check-note" data-review-node="b-7454877cfda8"><strong data-review-node="b-91601b8a420f">Vérifier.</strong> <code data-review-node="b-5852d5ad8bdb">origin</code> pointe vers le compte du groupe, pas vers le dépôt modèle.</p></aside></div></div><div class="footer" data-review-node="b-589ab59f76df"><span data-review-node="b-bb5fea3beef8">Un seul fork par groupe</span><span data-review-node="b-938857d8cd7e">Votre domaine · vos preuves</span></div></div></section>
+<section class="slide workshop s-dark" data-review-slide="s-0015be966424" data-review-node="b-2ff8a508c1f1"><div class="workshop-inner" data-review-node="b-e155446b8a27"><div class="chrome" data-review-node="b-f03b13f31db1"><span data-review-node="b-0c88d7379c0e">TNSI · TP guidé</span><span class="page-number" data-review-node="b-a7125268145d">09 / 20</span></div><div class="kicker" data-review-node="b-b5751a6ca6c7">Atelier · installer et tester</div><h2 data-review-node="b-0a8655831769">Installez les dépendances, puis prouvez que le socle fonctionne.</h2><div class="work-body" data-review-node="b-167adf5e549a"><div class="guide-layout" data-review-node="b-cc6478311600"><ol class="guide-steps" data-review-node="b-d5b0b72bd5b1"><li data-review-node="b-a6b21961d206"><div data-review-node="b-301b166004ef"><h3 data-review-node="b-6a0ed02e87b4">Installer</h3><p data-review-node="b-24768afd68cd"><code data-review-node="b-2a4ab72534a4">uv sync --group dev</code> télécharge Python 3.12 si besoin et crée <code data-review-node="b-a5ca6b99c99c">.venv</code>.</p></div></li><li data-review-node="b-4b7b6ae1566d"><div data-review-node="b-8f28737290ed"><h3 data-review-node="b-99532796c85d">Tester</h3><p data-review-node="b-67b3f0341fbc"><code data-review-node="b-516ca545a712">uv run pytest</code> lance les tests : ils doivent tous passer, sans réseau.</p></div></li><li data-review-node="b-40202bbc0b10"><div data-review-node="b-53874483a44f"><h3 data-review-node="b-656ea532154f">Vérifier la qualité</h3><p data-review-node="b-aa5eb422dc7d"><code data-review-node="b-c52d66a3d368">uv run ruff check .</code> ne signale rien sur le code fourni.</p></div></li></ol><aside class="code-panel" data-review-node="b-b8a418fd6a89"><div class="file-label" data-review-node="b-1ef202686bc8">À LANCER · depuis la racine du dépôt</div><pre data-review-node="b-8d7ac1b62eff"><code data-review-node="b-95124ee81117">uv sync --group dev
+uv run pytest
+uv run ruff check .</code></pre><p class="check-note" data-review-node="b-0334bed3c36a"><strong data-review-node="b-729a8764bfcc">Vérifier.</strong> La dernière ligne de pytest indique « passed », sans « failed ».</p></aside></div></div><div class="footer" data-review-node="b-41bb2f62dad2"><span data-review-node="b-61fa1af5e698">Premier passage : quelques minutes de téléchargement</span><span data-review-node="b-c81cd9c55a84">Votre domaine · vos preuves</span></div></div></section>
+<section class="slide workshop s-dark s-light sequence-slide" data-review-slide="s-d5009ec7149e" data-review-node="b-a8223ee933c5"><div class="workshop-inner" data-review-node="b-61103b537abc"><div class="chrome" data-review-node="b-577e386dfb47"><span data-review-node="b-d97b5619f409">TNSI · TP guidé</span><span class="page-number" data-review-node="b-b3e8ef849b0d">10 / 20</span></div><div class="kicker" data-review-node="b-29dd5dc3f4f0">Résultat attendu · capture réelle</div><h2 data-review-node="b-704745cc38f6">Installation réussie : tests verts, application lancée.</h2><div class="work-body" data-review-node="b-9b0c7803f209"><figure class="sequence-frame" style="background:#0b1530;border-color:#30476d" data-review-node="b-38f8be6bdccf"><img alt="Terminal : clone, installation, 24 tests verts, Streamlit lancé" src="../assets/results/s1-terminal.png"/></figure><p class="sequence-caption" data-review-node="b-f2b01c81c2da">Le nombre de tests évoluera au fil des séances. Ce qui compte : <code data-review-node="b-67296d7d52fd">passed</code> sans <code data-review-node="b-efd53a91c54b">failed</code>, puis l’adresse locale de Streamlit.</p></div><div class="footer" data-review-node="b-7a57d6e838a9"><span data-review-node="b-e843d176a944">Sortie réelle, abrégée</span><span data-review-node="b-920ddc5c93f7">Votre écran sera différent : votre domaine, vos données</span></div></div></section>
+<section class="slide s-light" data-review-slide="s-c36266e575a0" data-review-node="b-309ed4407c4d"><div class="slide-inner" data-review-node="b-c2015db112d9"><div class="chrome" data-review-node="b-1a3f1f1e9270"><span data-review-node="b-89c0e04f9c80">Étape 4 · ce que vous lancez</span><span class="page-number" data-review-node="b-a9d3bf1f4a80">11 / 20</span></div><div class="kicker reveal" data-review-node="b-4fcd4a72e683">Théorie · une application locale</div><h2 class="reveal" data-review-node="b-e82422852b23">Votre navigateur parle à Streamlit, sur votre poste.</h2><div class="flow reveal" data-review-node="b-442758064772"><div class="flow-node" data-review-node="b-1f427f40ef72">Navigateur<br/>localhost:8501</div><div class="flow-arrow" data-review-node="b-1f4604a83a0e">→</div><div class="flow-node" data-review-node="b-ac71d0db3842">Streamlit<br/>pages du projet</div><div class="flow-arrow" data-review-node="b-e7bcb0355dd8">→</div><div class="flow-node" data-review-node="b-c3b837cd4c24">Assistant<br/>du starter</div><div class="flow-arrow" data-review-node="b-51e5fe955876">→</div><div class="flow-node" style="border-color:#4589ff" data-review-node="b-0d5f7ec312df">Modèle simulé<br/>signalé</div></div><div class="checklist reveal" data-review-node="b-f789ccdf45ac"><div class="check" data-review-node="b-0404d3ae6424">Tout tourne en local : rien n’est publié sur Internet.</div><div class="check" data-review-node="b-825c1dad2037">Chaque page est un fichier de <code data-review-node="b-51de5ac2bff3">pages/</code>.</div><div class="check" data-review-node="b-e3f50daf3472">Le chat répond en simulation, clairement étiquetée.</div><div class="check" data-review-node="b-eec2e0a5db90">Un vrai modèle arrive en S2, par configuration.</div></div><div class="footer" data-review-node="b-687e0238a932"><span data-review-node="b-654039947bbf">L’architecture interne sera ouverte en S2 et S3</span><span data-review-node="b-fc668fb47c1d">Théorie</span></div></div></section>
+<section class="slide workshop s-dark" data-review-slide="s-5ed4d248102e" data-review-node="b-adea5296749f"><div class="workshop-inner" data-review-node="b-6d9875057eb5"><div class="chrome" data-review-node="b-e63aa7366cb4"><span data-review-node="b-e6858b06c88d">TNSI · TP guidé</span><span class="page-number" data-review-node="b-426a85d22e02">12 / 20</span></div><div class="kicker" data-review-node="b-0cd60d5f7691">Atelier · lancer et explorer</div><h2 data-review-node="b-b6e1526137e4">Lancez l’application et faites le tour des pages.</h2><div class="work-body" data-review-node="b-07a7dc96e15a"><div class="guide-layout" data-review-node="b-2ed7eb3e1cdd"><ol class="guide-steps" data-review-node="b-974d0476c962"><li data-review-node="b-cedb7328f907"><div data-review-node="b-a00731905ef7"><h3 data-review-node="b-c5f8b4915858">Lancer</h3><p data-review-node="b-3657a46392be"><code data-review-node="b-9f88366197de">uv run streamlit run app.py</code>, puis ouvrir <code data-review-node="b-e1053898ed73">http://localhost:8501</code>.</p></div></li><li data-review-node="b-55944ff7ebda"><div data-review-node="b-81b7acdae56e"><h3 data-review-node="b-df5e29d0babe">Explorer</h3><p data-review-node="b-da627380bf0c">Pages Projet, Guide Streamlit, Chat et Déroulé : repérer ce qui est à personnaliser.</p></div></li><li data-review-node="b-67b14d378c36"><div data-review-node="b-53b191c564db"><h3 data-review-node="b-669e44844e7f">Poser une question</h3><p data-review-node="b-31b6827b8cec">Dans le chat : la réponse porte la mention « Réponse simulée ».</p></div></li></ol><aside class="code-panel" data-review-node="b-b8c0ab9a672a"><div class="file-label" data-review-node="b-f46156a66688">À LANCER · laisser tourner pendant l’atelier</div><pre data-review-node="b-1834e82b0ce7"><code data-review-node="b-239a1315c203">uv run streamlit run app.py
+# Ctrl+C pour arrêter</code></pre><p class="check-note" data-review-node="b-2672a22ce49f"><strong data-review-node="b-8f02f6daacca">Vérifier.</strong> Modifier un texte de <code data-review-node="b-d9516e495328">1_projet.py</code> et enregistrer : la page se met à jour.</p></aside></div></div><div class="footer" data-review-node="b-4a8f749cfd8f"><span data-review-node="b-f8af18c5905c">Un terminal pour Streamlit, un autre pour Git</span><span data-review-node="b-2103a2346c03">Votre domaine · vos preuves</span></div></div></section>
+<section class="slide workshop s-dark s-light sequence-slide" data-review-slide="s-156b49071f0d" data-review-node="b-cde584062d51"><div class="workshop-inner" data-review-node="b-8f60a7f535a1"><div class="chrome" data-review-node="b-078060d92d88"><span data-review-node="b-483ad5aceef3">TNSI · TP guidé</span><span class="page-number" data-review-node="b-3483274ccfac">13 / 20</span></div><div class="kicker" data-review-node="b-c08a5c7b0368">Résultat attendu · capture réelle</div><h2 data-review-node="b-8b358a7a8d3d">L’application tourne en local, en simulation signalée.</h2><div class="work-body" data-review-node="b-831870d1c058"><figure class="sequence-frame" data-review-node="b-044bea42fc8e"><img alt="Chat du starter : réponse simulée étiquetée" src="../assets/results/s2-chat-fake.png"/></figure><p class="sequence-caption" data-review-node="b-d22a6e3bdf83">La mention « Simulation locale » et « Réponse simulée » est voulue : aucun modèle externe n’est appelé en S1.</p></div><div class="footer" data-review-node="b-c6606e650207"><span data-review-node="b-dd9fa32b8506">Capture réelle du starter, profil fake</span><span data-review-node="b-fb49a1021e85">Votre écran sera différent : votre domaine, vos données</span></div></div></section>
+<section class="slide s-dark" data-review-slide="s-51181a99a7f3" data-review-node="b-86f60a2d3c32"><div class="slide-inner" data-review-node="b-a1ecf6e452ab"><div class="chrome" data-review-node="b-55619ad6da71"><span data-review-node="b-03eeff3e21fa">Étape 5 · cadrer le sujet</span><span class="page-number" data-review-node="b-1bc895ae6e8a">14 / 20</span></div><div class="kicker reveal" data-review-node="b-f752e66ad01e">Théorie · une vitrine qui cadre le projet</div><h2 class="reveal" data-review-node="b-f118f143b07b">Quatre questions disent ce que l’assistant devra savoir faire.</h2><div class="flow reveal" data-review-node="b-a063f3e9ef9b"><div class="flow-node" data-review-node="b-385ea8ea3d82">Problème<br/>métier</div><div class="flow-arrow" data-review-node="b-308e1f3eb965">→</div><div class="flow-node" data-review-node="b-4ab9ea6f5f36">Utilisateurs<br/>cibles</div><div class="flow-arrow" data-review-node="b-0c92bb7adf93">→</div><div class="flow-node" data-review-node="b-bbd7a465ca7f">Données<br/>publiques</div><div class="flow-arrow" data-review-node="b-a56b3121419b">→</div><div class="flow-node" style="border-color:#4589ff" data-review-node="b-997be364cf19">Quatre<br/>questions</div></div><div class="checklist reveal" data-review-node="b-b3d66668361c"><div class="check" data-review-node="b-6180a82ec2ac"><strong data-review-node="b-e49a7f2da917">Exacte</strong> : un filtre sur des données structurées.</div><div class="check" data-review-node="b-8bdf4ebd2c1c"><strong data-review-node="b-b63ae5f6b142">Sens</strong> : la réponse est dans un texte.</div><div class="check" data-review-node="b-0ba383223efc"><strong data-review-node="b-dd983f04a4c1">Lien</strong> : il faut relier deux entités.</div><div class="check" data-review-node="b-e719d23ad17f"><strong data-review-node="b-c5fef68bab88">Hybride</strong> : combiner plusieurs sources.</div></div><div class="footer" data-review-node="b-45de99a51726"><span data-review-node="b-82dfbde0fe96">Elles deviennent le jeu de test du semestre</span><span data-review-node="b-ed6e208cc27e">Théorie</span></div></div></section>
+<section class="slide workshop s-dark" data-review-slide="s-0835c9f73d79" data-review-node="b-ae06b54fcee5"><div class="workshop-inner" data-review-node="b-4987c9075ca5"><div class="chrome" data-review-node="b-1a592d4826fa"><span data-review-node="b-b3192d85e65b">TNSI · TP guidé</span><span class="page-number" data-review-node="b-fdbca4438605">15 / 20</span></div><div class="kicker" data-review-node="b-c51560cbbe6a">Atelier · personnaliser la vitrine</div><h2 data-review-node="b-ef7b8f6b1e67">Remplacez l’exemple par votre sujet, puis poussez.</h2><div class="work-body" data-review-node="b-7e585b4fbd06"><div class="guide-layout" data-review-node="b-2f5c6eb0ef9a"><ol class="guide-steps" data-review-node="b-8df65abfa330"><li data-review-node="b-2d17b7f47c55"><div data-review-node="b-f84ab2b82498"><h3 data-review-node="b-2691e5efa78c">Éditer la vitrine</h3><p data-review-node="b-455253b42be9">Dans <code data-review-node="b-192234836a09">src/filrouge/entrypoints/pages/1_projet.py</code> : titre, problème, utilisateurs, valeur, données.</p></div></li><li data-review-node="b-e565e0413fc1"><div data-review-node="b-c8bfd5b2e7c0"><h3 data-review-node="b-3d622c1a260b">Écrire les quatre questions</h3><p data-review-node="b-fe92d8aade46">Une par type, formulées comme un utilisateur les poserait.</p></div></li><li data-review-node="b-21ebcb802cc0"><div data-review-node="b-8dfd6a401af4"><h3 data-review-node="b-3c44949f7978">Commiter et pousser</h3><p data-review-node="b-bd1a4276278c">Un membre pousse ; les autres font <code data-review-node="b-0a4e6c18c8bb">git pull</code> et vérifient la page.</p></div></li></ol><aside class="code-panel" data-review-node="b-ec73cd509bad"><div class="file-label" data-review-node="b-a6a5891d08c0">À ADAPTER · 1_projet.py</div><pre data-review-node="b-2fe409996652"><code data-review-node="b-9a39d1f7edfc">1. **Exacte :** *Quels morceaux « focus »
+   durent moins de cinq minutes ?*
+2. **Sens :** *…*
+3. **Lien :** *…*
+4. **Hybride :** *…*
+
+git add -A
+git commit -m &quot;Personnalise la vitrine&quot;
+git push</code></pre><p class="check-note" data-review-node="b-f9932b0409e7"><strong data-review-node="b-945535dbaca3">Vérifier.</strong> La vitrine personnalisée s’affiche aussi chez un autre membre après <code data-review-node="b-e2b07cae4b40">git pull</code>.</p></aside></div></div><div class="footer" data-review-node="b-97378eca2eab"><span data-review-node="b-2c41a54660b9">Données publiques ou synthétiques uniquement</span><span data-review-node="b-25f62391742a">Votre domaine · vos preuves</span></div></div></section>
+<section class="slide workshop s-dark s-light sequence-slide" data-review-slide="s-7aa431c3d273" data-review-node="b-9f87e95dc317"><div class="workshop-inner" data-review-node="b-28e660fd07d1"><div class="chrome" data-review-node="b-d663de9792b2"><span data-review-node="b-90f0590fb4c5">TNSI · TP guidé</span><span class="page-number" data-review-node="b-33d8284d51e4">16 / 20</span></div><div class="kicker" data-review-node="b-1e2065d27891">Résultat attendu · capture réelle</div><h2 data-review-node="b-0938a5530a8a">La vitrine : point de départ à remplacer par votre sujet.</h2><div class="work-body" data-review-node="b-f38e2306f3cd"><figure class="sequence-frame" data-review-node="b-5bbacd57d49a"><img alt="Vitrine du starter avant personnalisation" src="../assets/results/s1-accueil.png"/></figure><p class="sequence-caption" data-review-node="b-12228e0145c4">État fourni : textes d’exemple. Votre version présente votre sujet, votre équipe et vos quatre questions.</p></div><div class="footer" data-review-node="b-115d76a2065f"><span data-review-node="b-60998e56cbef">Capture réelle du starter, avant personnalisation</span><span data-review-node="b-f587fac95491">Votre écran sera différent : votre domaine, vos données</span></div></div></section>
+<section class="slide s-dark" data-review-slide="s-bdb1a6a45ce8" data-review-node="b-ba17bb09ca0f"><div class="slide-inner" data-review-node="b-380618e4cdd5"><div class="chrome" data-review-node="b-5edc24173cc4"><span data-review-node="b-8547045c62e3">S1 · dépannage</span><span data-review-node="b-11471340e774">17 / 20</span></div><div class="kicker reveal" data-review-node="b-8e6b066d0c50">Si ça bloque</div><h2 class="reveal" data-review-node="b-03328b27a09b">Les cinq pannes les plus fréquentes, et leur remède.</h2><div class="checklist reveal" data-review-node="b-1ae461089d11"><div class="check" data-review-node="b-a7f06d7adc8f"><strong data-review-node="b-fc41c32129ad">uv introuvable</strong> : fermer puis rouvrir le terminal ; sinon relancer l’installeur.</div><div class="check" data-review-node="b-65ccca3356b9"><strong data-review-node="b-16a682247ab2">Port 8501 occupé</strong> : <code data-review-node="b-c19a5eda5792">uv run streamlit run app.py --server.port 8502</code>.</div><div class="check" data-review-node="b-47e14b65fe3b"><strong data-review-node="b-76d34ced3268">Clone du modèle au lieu du fork</strong> : <code data-review-node="b-64f9fdc5bde9">git remote -v</code>, puis <code data-review-node="b-d714ef64f522">git remote set-url origin …</code>.</div><div class="check" data-review-node="b-7473d41d09ea"><strong data-review-node="b-003d2d863562">Proxy ou pare-feu d’entreprise</strong> : poste personnel ou réseau de l’université.</div><div class="check" data-review-node="b-145d89d14f06"><strong data-review-node="b-acb1d313481b">Push refusé</strong> : être invité comme collaborateur du fork, puis <code data-review-node="b-4ca0b97a16e9">git pull --rebase</code>.</div><div class="check" data-review-node="b-ccb07fb0b179"><strong data-review-node="b-4541e36fb88a">Toujours bloqué</strong> : binôme avec un poste qui marche, puis enseignant.</div></div><div class="footer" data-review-node="b-abe7d13f85da"><span data-review-node="b-e13784d76c7f">Un poste en panne ne bloque pas le groupe : avancez la vitrine à plusieurs</span><span data-review-node="b-7a031b7e3f1e">Dépannage</span></div></div></section>
+<section class="slide s-dark" data-review-slide="s-292e2f2baadd" data-review-node="b-b8e16c79b679"><div class="slide-inner" data-review-node="b-04ef8620a9a2"><div class="chrome" data-review-node="b-776df05a46cc"><span data-review-node="b-135165d34aa9">Récapitulatif</span><span data-review-node="b-4c5f12147bc9">18 / 20</span></div><div class="kicker reveal" data-review-node="b-963574a24a12">Avant de quitter S1</div><h2 class="reveal" data-review-node="b-d513fe5f0393">Un socle qui tourne partout, un sujet écrit.</h2><div class="recap reveal" data-review-node="b-e1c540155e1f"><div class="recap-box" data-review-node="b-e137faddc577"><h3 data-review-node="b-4da38154479e">Vous avez</h3><ul data-review-node="b-31450e7410b5"><li data-review-node="b-e930fbff90b4">installé uv et le starter sur chaque poste ;</li><li data-review-node="b-c72ba89866ef">un fork par groupe, cloné par chacun ;</li><li data-review-node="b-d4d89c17dfe0">lancé l’application en simulation signalée ;</li><li data-review-node="b-2483218267a8">poussé une vitrine qui cadre le sujet.</li></ul></div><div class="recap-box" data-review-node="b-dc511cd5791e"><h3 data-review-node="b-7bb18fc70130">À conserver pour S2</h3><ul data-review-node="b-4359109df449"><li data-review-node="b-8272d0ba4020">les quatre questions, une par type ;</li><li data-review-node="b-c0f6cfddd191">la liste des sources de données envisagées ;</li><li data-review-node="b-b73afb6d2386">les commandes uv sync, pytest et streamlit ;</li><li data-review-node="b-13f932103db7">la règle : aucune clé ni donnée d’entreprise dans Git.</li></ul></div></div><div class="command reveal" style="margin-top:32px" data-review-node="b-19b825627fb5">uv run pytest  &amp;&amp;  git push</div><div class="footer" data-review-node="b-3953483901b1"><span data-review-node="b-a604db1c8d11">Prochaine étape : un LLM derrière un port et un premier RAG</span><span data-review-node="b-1fe442e86dec">Fin du TP</span></div></div></section>
+<section class="slide workshop s-dark" data-review-slide="s-d9a634cb2674" data-review-node="b-8cffa53bb145"><div class="workshop-inner" data-review-node="b-b59e1e60c712"><div class="chrome" data-review-node="b-0cc7e6039f83"><span data-review-node="b-cd62088df5d0">TNSI · TP guidé</span><span class="page-number" data-review-node="b-b4720ab6b17d">19 / 20</span></div><div class="kicker" data-review-node="b-4a711b7b4411">À prévoir · avant S2 · mardi 9 mars</div><h2 data-review-node="b-20daeb8917f7">Arriver en S2 avec une clé, un corpus et vos questions.</h2><div class="work-body" data-review-node="b-5e73959bbe4e"><div class="guide-layout" data-review-node="b-e175d1e29cd9"><ol class="guide-steps" data-review-node="b-4c1836720542"><li data-review-node="b-fcf10ea73774"><div data-review-node="b-fd8196bef102"><h3 data-review-node="b-25a162f2918b">Créer une clé LLM</h3><p data-review-node="b-09e8c8e51295">Un membre crée une clé d’essai Cohere ou une clé Gemini (Google AI Studio). Elle reste dans <code data-review-node="b-4ba008c5a551">.env</code>, jamais dans Git.</p></div></li><li data-review-node="b-a59a1f45c702"><div data-review-node="b-abba6199e91c"><h3 data-review-node="b-c1830359de11">Rassembler le corpus</h3><p data-review-node="b-f436ff7f105c">5 à 10 documents publics ou synthétiques (.md ou .txt) dans <code data-review-node="b-7a6220953ab2">data/sources/</code>, sources et licences notées.</p></div></li><li data-review-node="b-0b9c9b27f59c"><div data-review-node="b-2bc231f06fe1"><h3 data-review-node="b-ec715114c231">Finaliser les quatre questions</h3><p data-review-node="b-9ff8bc001f14">Exacte, sens, lien et hybride, commitées dans la vitrine : elles deviennent votre jeu de test.</p></div></li></ol><aside class="code-panel" data-review-node="b-f8c21509c290"><div class="file-label" data-review-node="b-94d140a82223">À LANCER · avant la séance</div><pre data-review-node="b-14633b445a57"><code data-review-node="b-075f55f9f7ae">cp .env.example .env
+# renseigner la clé du profil choisi
+uv sync --extra rag --group dev
+uv run pytest</code></pre><p class="check-note" data-review-node="b-eef5bd1e74b5"><strong data-review-node="b-66a2cfb8d0bf">Vérifier.</strong> <code data-review-node="b-23a5ddeb050a">git status</code> ne montre pas <code data-review-node="b-4613d0ff7b7d">.env</code>. S2 commence par le QCM sur S1.</p></aside></div></div><div class="footer" data-review-node="b-84be71d995d0"><span data-review-node="b-15e5984c1354">Environ 1 h de préparation · à répartir dans le groupe</span><span data-review-node="b-f62736a42e5d">Votre domaine · vos preuves</span></div></div></section>
+<section class="slide workshop s-dark board-slide" data-tp-board="" data-review-slide="s-b92872e445c6" data-review-node="b-281c9106fd08"><div class="workshop-inner" data-review-node="b-e241b7767a49"><div class="chrome" data-review-node="b-399a321a8f06"><span data-review-node="b-27715fe2426b">TNSI · TP guidé</span><span class="page-number" data-review-node="b-d16f52bac552">20 / 20</span></div><div class="kicker" data-review-node="b-ae5a54204eb6">S1 · Consignes à garder projetées</div><h2 data-review-node="b-9bb54f6901d5">À vous : un poste prêt, un fork vivant, une vitrine.</h2><div class="work-body" data-review-node="b-cd805eb8d12a"><div class="board-layout" data-review-node="b-1665cac28f61"><ol class="board-actions" data-review-node="b-34e3263e8df0"><li data-review-node="b-04fa07f82d32"><div data-review-node="b-bc1830a198a8"><strong data-review-node="b-112e5e3bfdcb">Installer uv</strong><p data-review-node="b-5cb382ae2b95">Script officiel macOS/Linux ou PowerShell ; rouvrir le terminal ; <code data-review-node="b-1393e2e0fa0b">uv --version</code>.</p></div></li><li data-review-node="b-8b8921e73890"><div data-review-node="b-c156b3b61b3e"><strong data-review-node="b-3a6a2d972bbb">Forker, inviter, cloner</strong><p data-review-node="b-fdb4d5fcb709">Un fork par groupe, les membres invités, chacun clone le fork.</p></div></li><li data-review-node="b-0baf201ee29b"><div data-review-node="b-95dacdc72573"><strong data-review-node="b-f7b9053be98e">Installer et tester</strong><p data-review-node="b-8faf10427338"><code data-review-node="b-9d70f5c32a84">uv sync --group dev</code>, puis <code data-review-node="b-d5fd12325b2c">uv run pytest</code> au vert.</p></div></li><li data-review-node="b-bbac7464b58c"><div data-review-node="b-b02bd3e48121"><strong data-review-node="b-bf12b858b867">Lancer et explorer</strong><p data-review-node="b-3309b65c951a"><code data-review-node="b-392daeffa6c2">uv run streamlit run app.py</code> ; parcourir les pages, poser une question au chat simulé.</p></div></li><li data-review-node="b-3ce88b5f1356"><div data-review-node="b-4e848f353a77"><strong data-review-node="b-ded912290f77">Personnaliser et pousser</strong><p data-review-node="b-8b4c1a01d6f0">Vitrine dans <code data-review-node="b-55ffebfb0fa9">pages/1_projet.py</code> : sujet, utilisateurs, données, quatre questions ; commit et push.</p></div></li></ol><aside class="board-delivery" data-review-node="b-271ea3ef5413"><h3 data-review-node="b-01f1b2cd0142">À montrer avant de terminer</h3><ul data-review-node="b-8bc9102713eb"><li data-review-node="b-92231768afe7">Chaque poste : tests verts et application lancée.</li><li data-review-node="b-d3a1f6cc96b0">La vitrine du groupe sur le fork en ligne.</li><li data-review-node="b-02c38aaca66d">Quatre questions, une par type.</li></ul><pre data-review-node="b-bd971dcfc26b">uv run pytest
+uv run streamlit run app.py</pre><p data-review-node="b-6b697211c69d">Bloqué ? README de ce TP → « Pas à pas », puis slide Dépannage.</p></aside></div></div><div class="footer" data-review-node="b-ad141d8a4225"><span data-review-node="b-998ffc2deb29">Travail en groupe · un poste qui marche aide les autres. · T : consignes · Début : couverture</span><span data-review-node="b-b16c6719032f">Votre domaine · votre fork</span></div></div></section>
+
+  </main></div>
+
+  <nav class="deck-controls" aria-label="Navigation"><button id="prev" aria-label="Précédent">←</button><button id="tp-board" class="board-button" aria-label="Afficher les consignes du TP, touche T">Consignes</button><span id="counter">1 / 9</span><div class="progress-track"><div class="progress-bar" id="progress"></div></div><button id="next" aria-label="Suivant">→</button></nav>
+  <div class="edit-hotzone" title="Mode édition"></div><button class="edit-toggle" id="editToggle" title="Mode édition (E)">✎</button>
+  <script>
+    /* === CONTRÔLEUR DE PRÉSENTATION === */
+    class SlidePresentation {
+constructor(){this.slides=[...document.querySelectorAll('.slide')];this.index=0;this.stage=document.getElementById('deckStage');this.scale();this.bind();this.show(location.hash==='#tp'?this.boardIndex():Math.max(0,Number(location.hash.replace('#slide-',''))-1)||0)}
+boardIndex(){return this.slides.findIndex(s=>s.hasAttribute('data-tp-board'))}
+scale(){const apply=()=>{const f=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px, ${(innerHeight-1080*f)/2}px) scale(${f})`};apply();addEventListener('resize',apply)}
+bind(){document.getElementById('prev').onclick=()=>this.show(this.index-1);document.getElementById('next').onclick=()=>this.show(this.index+1);document.getElementById('tp-board').onclick=()=>this.show(this.boardIndex());addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey)return;if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.show(this.index+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.index-1)}if(e.key==='Home'){e.preventDefault();this.show(0)}if(e.key==='End'||e.key.toLowerCase()==='t'){e.preventDefault();this.show(this.slides.length-1)}});let locked=false;addEventListener('wheel',e=>{if(locked||Math.abs(e.deltaY)<10)return;locked=true;this.show(this.index+(e.deltaY>0?1:-1));setTimeout(()=>locked=false,500)},{passive:true});let start=null;addEventListener('touchstart',e=>{const p=e.changedTouches[0];start={x:p.screenX,y:p.screenY}},{passive:true});addEventListener('touchend',e=>{if(!start)return;const p=e.changedTouches[0],dx=p.screenX-start.x,dy=p.screenY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))this.show(this.index+(dx<0?1:-1));start=null},{passive:true})}
+show(i){this.index=Math.max(0,Math.min(Number.isFinite(i)?i:0,this.slides.length-1));history.replaceState(null,'',`#slide-${this.index+1}`);this.slides.forEach((s,n)=>{const active=n===this.index;s.classList.toggle('active',active);s.classList.toggle('visible',active);s.inert=!active;s.setAttribute('aria-hidden',String(!active))});document.getElementById('counter').textContent=`${this.index+1} / ${this.slides.length}`;document.getElementById('progress').style.width=`${(this.index+1)/this.slides.length*100}%`}}
+const deck = new SlidePresentation();
+</script>
+</body>
+</html>

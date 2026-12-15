@@ -95,8 +95,9 @@ with col_questions:
     st.subheader("❓ Questions Types des Utilisateurs")
     st.markdown(
         """
-        1. **Q1 :** *Quel est le plafond d'indemnisation pour un dégât des eaux sans franchise ?*
-        2. **Q2 :** *Quelles sont les clauses d'exclusion applicables aux véhicules de prêt ?*
-        3. **Q3 :** *Comment s'articule la garantie responsabilité civile avec celle du tiers identifié ?*
+        1. **Exacte :** *Quel est le plafond d'indemnisation pour un dégât des eaux sans franchise ?*
+        2. **Sens :** *Quelles sont les clauses d'exclusion applicables aux véhicules de prêt ?*
+        3. **Lien :** *Comment s'articule la garantie responsabilité civile avec celle du tiers identifié ?*
+        4. **Hybride :** *Pour un sinistre causé par un véhicule de prêt, quelles garanties s'appliquent et avec quel plafond ?*
         """
     )

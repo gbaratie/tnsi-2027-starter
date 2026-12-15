@@ -7,6 +7,11 @@ from pathlib import Path
 
 import streamlit as st
 
+OPTIONAL_PAGES = (
+    ("5_rag.py", "Questions sourcées", "📚"),
+    ("6_agent.py", "Agent", "🤖"),
+)
+
 
 def render_sidebar_greeting():
     """Composant de salutation logé discrètement en bas de la barre latérale (Capsule C4 SRP)."""
@@ -42,10 +47,13 @@ def main():
     page_chat = st.Page(str(pages_dir / "3_chat.py"), title="Interface de Chat", icon="💬")
     page_roadmap = st.Page(str(pages_dir / "4_deroule.py"), title="Déroulé de votre projet", icon="🗺️")
 
-    pg = st.navigation(
-        [page_project, page_guide, page_chat, page_roadmap],
-        position="sidebar",
-    )
+    pages = [page_project, page_guide, page_chat, page_roadmap]
+    # Pages créées pendant les TP : elles apparaissent dès que le fichier existe.
+    for file_name, title, icon in OPTIONAL_PAGES:
+        if (pages_dir / file_name).exists():
+            pages.append(st.Page(str(pages_dir / file_name), title=title, icon=icon))
+
+    pg = st.navigation(pages, position="sidebar")
 
     pg.run()
     render_sidebar_greeting()

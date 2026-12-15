@@ -4,7 +4,7 @@
 
 ## S6 — Choisir une amélioration
 
-Choisir une amélioration qui sert réellement le cas d'usage : qualité du RAG, nouvelle relation du graphe, troisième tool, citations, tests ou interface. Documenter avant/après et une limite.
+Choisir une amélioration qui sert réellement le cas d'usage : qualité du RAG, nouvelle relation du graphe, troisième tool, citations, tests ou interface. Documenter avant/après et une limite. La réaliser en suivant le cycle Agentic SDLC vu en S3 : issue, test rouge, implémentation par l'agent de codage sur une branche, pull request relue par un autre membre.
 
 La capsule C5 vérifie qu'un changement de fournisseur LLM ne modifie ni le domaine ni les use cases.
 
@@ -15,9 +15,10 @@ La capsule C5 vérifie qu'un changement de fournisseur LLM ne modifie ni le doma
 - les tests et Ruff passent ;
 - `.env.example` décrit toutes les variables sans secret ;
 - le corpus et le graphe sont reconstructibles ;
-- les quatre questions de référence sont démontrables ;
+- les cinq questions du jeu de référence sont démontrables ;
 - le README explique les limites et le démarrage ;
-- chaque membre sait défendre une décision d'architecture.
+- chaque membre sait défendre une décision d'architecture ;
+- `AGENTS.md` décrit le projet et le code produit par un agent est expliqué par le groupe.
 
 La capsule C7 extrait un composant UI dupliqué dans une fonction testable.
 
@@ -25,17 +26,19 @@ La capsule C7 extrait un composant UI dupliqué dans une fonction testable.
 
 Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** désigne un fichier existant ; **à créer** désigne votre travail. Les noms métier sont des exemples à adapter à votre sujet. Commencer avec des fakes, puis raccorder les services réels.
 
-Le bouton **Consignes** et la touche **T** affichent la dernière slide : elle reste projetable pendant le travail, sans étape cachée. **Début/Home** revient à la couverture. Le [PDF](slides.pdf) conserve la même vue de travail.
+Le bouton **Consignes** et la touche **T** affichent la dernière slide : elle reste projetable pendant le travail, sans étape cachée. Les deux slides qui la précèdent listent **ce qu’il faut préparer pour S7, puis pour la soutenance**. **Début/Home** revient à la couverture. Le [PDF](slides.pdf) conserve la même vue de travail.
 
 ### 1. Choisir une amélioration à partir d’une trace
 
-Rejouer les quatre questions et noter un défaut réel. **À créer** : `docs/improvement.md`, contenant problème, entrée précise, résultat avant, critère attendu et limite connue. Choisir une évolution réalisable dans la séance : réglage de recherche, nouvelle relation prouvée, tool utile, validation ou parcours reproductible.
+Rejouer le jeu de référence et noter un défaut réel. **À créer** : `docs/improvement.md`, contenant problème, entrée précise, résultat avant, critère attendu et limite connue. Choisir une évolution réalisable dans la séance : réglage de recherche, nouvelle relation prouvée, tool utile, validation ou parcours reproductible.
 
 Écrire un test avec données/fakes minimaux qui échoue pour ce défaut. S’il passe déjà, votre test ne reproduit pas encore le problème. Pour une amélioration qualitative, conserver aussi les sorties et passages avant/après sur les mêmes questions.
 
 ### 2. Modifier une responsabilité et tout rejouer
 
-Une règle va dans le domaine ; une orchestration dans le use case ; une technologie dans un adaptateur composé au bootstrap. Garder les autres paramètres stables pour attribuer le résultat à la modification. Rejouer le test ciblé, puis `uv run pytest` et `uv run ruff check .`, puis les quatre questions de référence.
+Une règle va dans le domaine ; une orchestration dans le use case ; une technologie dans un adaptateur composé au bootstrap. Garder les autres paramètres stables pour attribuer le résultat à la modification.
+
+Ouvrir une issue qui reprend `docs/improvement.md`, puis confier l'implémentation à l'agent de codage avec le test rouge comme critère d'acceptation. Un autre membre relit la pull request : le test n'a pas été modifié pour passer, le diff reste ciblé, les règles d'`AGENTS.md` sont respectées. Consigner dans `docs/improvement.md` ce qui a été délégué et ce que la relecture a corrigé. Rejouer le test ciblé, puis `uv run pytest` et `uv run ruff check .`, puis le jeu de référence.
 
 Pour la capsule C5, changer de profil par configuration tout en conservant le même contrat. Pour C7, extraire seulement un composant UI réellement dupliqué et testable. La fin du projet ne demande pas une réécriture générale.
 
