@@ -10,12 +10,13 @@ Aujourd’hui, aucune clé API, aucun modèle local ni service distant : l’app
 2. Créer **un fork par groupe**, cloné par chaque membre.
 3. Lancer l’application et les tests.
 4. Personnaliser la vitrine : problème, utilisateurs, valeur, données et **quatre questions types**.
+5. Configurer GitHub Copilot dans VS Code et l’interroger sur le dépôt.
 
 ## Prérequis
 
 - Un ordinateur macOS, Linux ou Windows, environ 2 Go libres.
 - Git et un compte GitHub par personne.
-- Un éditeur de code (VS Code ou autre).
+- VS Code, avec l’extension GitHub Copilot (installée pendant la séance).
 - Un réseau qui laisse passer GitHub et PyPI : éviter le VPN de l’entreprise.
 
 ## Pas à pas
@@ -53,17 +54,25 @@ uv run ruff check .
 
 Résultat attendu : la dernière ligne de pytest indique `passed`, sans `failed` (capture dans le deck).
 
-### 4. Lancer et explorer (10 min)
+### 4. Découvrir le dépôt, lancer et personnaliser (20 min)
+
+| Élément | Rôle aujourd’hui |
+|---|---|
+| `README.md`, `tp/s1-installation/README.md` | À lire |
+| `src/filrouge/entrypoints/pages/1_projet.py` | **La vitrine à modifier** |
+| `app.py` | Lance Streamlit |
+| `tests/` | `uv run pytest` |
+| `AGENTS.md` | Règles lues par Copilot et les autres agents de codage |
+| `prompts/`, `.env.example` | Serviront en S2 |
+| `.env`, `data/` | Jamais versionnés |
 
 ```bash
 uv run streamlit run app.py
 ```
 
-Ouvrir `http://localhost:8501`, parcourir les pages et poser une question au chat : la réponse porte la mention « Réponse simulée ». Modifier un texte de la vitrine et enregistrer : la page se met à jour.
+Ouvrir `http://localhost:8501` : le navigateur ne s’ouvre pas tout seul, et `.streamlit/config.toml` évite la question « Email » de Streamlit (si elle apparaît quand même, appuyer sur Entrée). La page **Projet** est la vitrine.
 
-### 5. Personnaliser la vitrine et pousser (20 min)
-
-Éditer `src/filrouge/entrypoints/pages/1_projet.py` : titre, problème, utilisateurs, valeur attendue, sources de données envisagées et **une question par type** :
+Ouvrir la vitrine dans VS Code avec **⌘P** (Ctrl+P) puis « 1_projet », et réécrire : titre, problème, utilisateurs, valeur attendue, sources de données envisagées et **une question par type** :
 
 | Type | Ce que la question teste | Exemple (fil rouge) |
 |---|---|---|
@@ -72,6 +81,8 @@ Ouvrir `http://localhost:8501`, parcourir les pages et poser une question au cha
 | Lien | Une relation entre deux entités | Avec quels artistes Amina Sol a-t-elle collaboré ? |
 | Hybride | Plusieurs sources combinées | Quels morceaux calmes relient Amina Sol et Kaito Vale ? |
 
+Enregistrer : la page se met à jour. Puis :
+
 ```bash
 git add -A
 git commit -m "Personnalise la vitrine"
@@ -79,6 +90,27 @@ git push
 ```
 
 Les autres membres font `git pull` et vérifient la page.
+
+**Aperçu de S2.** Ouvrir la page **Chat** et poser une de vos questions : la réponse est simulée et rappelle l’instruction générale reçue. En S2 : un vrai modèle, une instruction écrite par le groupe, puis vos documents comme preuves.
+
+### 5. Configurer GitHub Copilot dans VS Code (10 min)
+
+1. Installer l’extension **GitHub Copilot**, puis se connecter avec GitHub. Copilot Free suffit pour démarrer ; les étudiants vérifiés obtiennent Copilot Student via GitHub Education.
+2. Ouvrir le chat (**⌃⌘I** / Ctrl+Alt+I) et choisir le mode en bas : **Ask** pour poser des questions (aucune modification), **Agent** pour faire modifier des fichiers et lancer des commandes.
+3. Donner du contexte avec `#` : `#file:README.md`, `#codebase`, ou glisser un fichier dans le chat. Rappeler les règles avec `#file:AGENTS.md`.
+
+Essais : en Ask, `#file:README.md Résume ce dépôt en 5 points.` ; en Agent, `#file:AGENTS.md #file:1_projet.py Rends nos 4 questions plus précises. Ne modifie rien d’autre.` Relire chaque modification, puis `uv run pytest` avant de commiter. Jamais de clé, de `.env` ni de donnée d’entreprise dans le chat.
+
+| Raccourci VS Code | macOS | Windows / Linux |
+|---|---|---|
+| Ouvrir un fichier | ⌘P | Ctrl+P |
+| Aperçu Markdown | ⇧⌘V | Ctrl+Shift+V |
+| Aperçu à côté | ⌘K puis V | Ctrl+K puis V |
+| Terminal intégré | ⌃` | Ctrl+` |
+| Chat Copilot | ⌃⌘I | Ctrl+Alt+I |
+| Palette de commandes | ⇧⌘P | Ctrl+Shift+P |
+
+Essayer l’aperçu Markdown sur ce README : titres et tableaux s’affichent mis en forme.
 
 ## Dépannage
 
@@ -89,12 +121,14 @@ Les autres membres font `git pull` et vérifient la page.
 | Clone du dépôt modèle | `git remote set-url origin https://github.com/<votre-compte>/tnsi-2027-starter.git` |
 | Proxy d’entreprise | Poste personnel ou réseau de l’université |
 | Push refusé | Être invité sur le fork, puis `git pull --rebase` |
+| Streamlit demande un e-mail | Entrée (champ vide) ; vérifier que `.streamlit/config.toml` est présent |
 
 ## Preuves de réussite
 
 - chaque poste : tests verts et application lancée ;
 - la vitrine du groupe visible sur le fork en ligne ;
 - quatre questions, une par type ;
+- Copilot répond à une question sur le dépôt ;
 - aucune clé, aucun `.env` ni donnée d’entreprise dans Git.
 
 ## À prévoir pour S2

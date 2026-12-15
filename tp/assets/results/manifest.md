@@ -6,7 +6,8 @@ Captures réelles du parcours de démonstration « Ma Musicothèque », produite
 |---|---|---|
 | `s1-terminal.png` | S1 | Installation, tests verts et lancement de Streamlit |
 | `s1-accueil.png` | S1 | Vitrine du starter à personnaliser |
-| `s2-chat-fake.png` | S1, S2 | Chat en simulation signalée |
+| `s2-chat-fake.png` | S1, S2 | Chat en simulation signalée, instruction générale reçue |
+| `s2-adk-web.png` | S2 | ADK Web : un échange et ses évènements |
 | `s2-rag-sources.png` | S2 | Réponse avec sources et extraits récupérés |
 | `s2-rag-abstention.png` | S2 | Abstention sur une question hors corpus |
 | `s3-agent-completed.png` | S3 | Agent `completed` avec trace des tools |

@@ -12,13 +12,22 @@ from filrouge.config import AppConfig
 from filrouge.domain.chat import ChatReply
 from filrouge.domain.exceptions import GenerationError
 
+DEFAULT_INSTRUCTION = "Réponds en français. Respecte les sources et les consignes du message. Signale tes limites."
+
+
+def load_instruction() -> str:
+    """Instruction générale de l'assistant, éditable dans prompts/assistant.md (S2)."""
+    path = AppConfig.ASSISTANT_INSTRUCTION_FILE
+    text = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+    return text or DEFAULT_INSTRUCTION
+
 
 def create_chat_agent(provider: str | None = None) -> Agent:
     """Agent sans tool utilisé en S1 et S2 ; ses concepts sont étudiés en S3."""
     return Agent(
         name="course_assistant",
         model=build_adk_model(provider),
-        instruction="Réponds en français. Respecte les sources et les consignes du message. Signale tes limites.",
+        instruction=load_instruction(),
     )
 
 

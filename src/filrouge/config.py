@@ -21,6 +21,7 @@ class AppConfig:
     GEMINI_MODEL: str = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     OLLAMA_BASE_URL: str = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
     OLLAMA_MODEL: str = os.environ.get("OLLAMA_MODEL", "llama3")
+    ASSISTANT_INSTRUCTION_FILE: Path = Path(os.environ.get("FILROUGE_ASSISTANT_INSTRUCTION", "prompts/assistant.md"))
 
     @classmethod
     def get_db_path(cls) -> Path:

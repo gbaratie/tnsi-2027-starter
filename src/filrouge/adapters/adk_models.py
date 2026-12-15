@@ -24,8 +24,12 @@ class LocalAdkModel(BaseLlm):
         del stream
         message = next((content for content in reversed(llm_request.contents) if content.role == "user"), None)
         text = "".join(part.text or "" for part in (message.parts or [])) if message else ""
-        reply = FakeTextGenerator().generate_reply(text)
-        yield LlmResponse(content=types.Content(role="model", parts=[types.Part(text=reply.text)]))
+        reply = FakeTextGenerator().generate_reply(text).text
+        instruction = str(llm_request.config.system_instruction or "").strip().splitlines()
+        if instruction:
+            # Le modèle simulé ne suit pas l'instruction ; il montre qu'elle lui parvient.
+            reply += f"\n\nInstruction générale reçue : « {instruction[0]} »"
+        yield LlmResponse(content=types.Content(role="model", parts=[types.Part(text=reply)]))
 
 
 def build_adk_model(provider: str | None = None) -> BaseLlm:

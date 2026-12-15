@@ -1,0 +1,8 @@
+# Configuration locale de Streamlit pour le starter.
+# headless : pas de question « Email » au premier lancement ni d'ouverture
+# automatique du navigateur ; ouvrir http://localhost:8501 soi-même.
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

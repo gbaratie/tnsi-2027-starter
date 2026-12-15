@@ -6,10 +6,11 @@ Les briques d’architecture du RAG sont **fournies** : types, ports, fakes et a
 
 ## Objectifs
 
-1. Utiliser le même `TextGeneratorPort` en simulation, avec Cohere ou Gemini.
-2. Indexer un petit corpus TXT/Markdown avec des identifiants stables.
-3. Afficher les passages récupérés et leurs sources ; s’abstenir sans preuve.
-4. Conserver des tests déterministes sans réseau.
+1. Utiliser le même `TextGeneratorPort` en simulation, avec Cohere ou Gemini, et constater les limites d’un LLM nu.
+2. Donner à l’assistant une instruction générale versionnée (`prompts/assistant.md`).
+3. Indexer un petit corpus TXT/Markdown avec des identifiants stables.
+4. Afficher les passages récupérés et leurs sources ; s’abstenir sans preuve.
+5. Conserver des tests déterministes sans réseau.
 
 ## Mise en route guidée
 
@@ -47,6 +48,7 @@ Les tests `tests/test_rag_building_blocks.py` montrent comment les utiliser. Il 
 ## Travail demandé
 
 - Constituer le corpus et le jeu de référence : les quatre questions de la vitrine plus une question hors corpus.
+- Passer en live, éprouver le LLM nu, puis écrire l’instruction générale dans `prompts/assistant.md`.
 - Écrire `IngestDocuments` : découpage borné, IDs stables dérivés du document, de la version et de la position, réindexation sans doublon.
 - Écrire `AskWithRag` : au plus trois passages au-dessus d’un seuil, citations dans le prompt, abstention **avant** tout appel au LLM.
 - Afficher la réponse, les sources et les extraits réellement récupérés dans l’UI.
@@ -78,31 +80,61 @@ Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** 
 
 Le bouton **Consignes** et la touche **T** affichent la dernière slide : elle reste projetable pendant le travail, sans étape cachée. La slide qui la précède liste **ce qu’il faut préparer pour S3**. **Début/Home** revient à la couverture. Le [PDF](slides.pdf) conserve la même vue de travail.
 
-### 1. Faire fonctionner ce qui est fourni
+### 1. Préparer le corpus et le jeu de référence
 
-Installer `uv sync --extra rag --group dev`, puis lancer `uv run streamlit run app.py`. Avec `FILROUGE_LLM_PROVIDER=fake`, envoyer une question et constater la simulation. Lire `src/filrouge/application/ports/text_generator.py`, puis `bootstrap.py` pour voir où le fournisseur est choisi.
+```bash
+uv sync --extra rag --group dev    # ajoute Chroma ; --group dev garde pytest et Ruff
+```
 
-Activer ensuite **un** profil live déjà décrit dans `.env.example` et redémarrer. Si la clé manque, l’erreur doit être visible. Ne modifier ni le port ni le domaine pour changer de fournisseur. Les concepts internes d’ADK seront étudiés en S3.
+Placer 5 à 10 documents publics ou synthétiques dans `data/sources/`, avec identifiant, titre et version pour chacun. `data/` n’est pas versionné : noter les sources et leur licence dans le README. Bloqué ? Copier le corpus de secours (9 documents) :
 
-### 2. Préparer le corpus et le jeu de référence
-
-Placer 5 à 10 documents publics ou synthétiques dans `data/sources/`, avec identifiant, titre et version pour chacun. `data/` n’est pas versionné : noter les sources et leur licence dans le README. Secours : `tp/fixtures/music-library/corpus/`.
+```bash
+mkdir -p data/sources
+cp tp/fixtures/music-library/corpus/*.md data/sources/
+```
 
 **À créer** : `docs/reference-questions.md`, avec les quatre questions de la vitrine (exacte, sens, lien, hybride) et une question hors corpus. Aujourd’hui, seules la question de sens et la question hors corpus doivent fonctionner ; les autres serviront en S3, S4 et S5.
 
-### 3. Construire l’ingestion par un test
+### 2. Lire la carte du dépôt, puis passer en live
+
+| Dossier | Responsabilité |
+|---|---|
+| `entrypoints/` | L’écran (Streamlit, API) ; appelle un use case, jamais un SDK |
+| `application/use_cases/` | Une action utilisateur ; orchestre domaine et ports |
+| `application/ports/` | Des contrats : ce qu’il faut faire, pas comment |
+| `domain/` | Types et règles métier, sans framework |
+| `adapters/` | Une technologie réelle ou un fake derrière un port |
+| `bootstrap.py`, `config.py` | Lisent le `.env` et assemblent les adaptateurs |
+
+Le choix du modèle tient dans une variable : `FILROUGE_LLM_PROVIDER` est lue par `AppConfig`, `bootstrap.py` crée toujours `AdkTextGenerator`, et `build_adk_model()` choisit `LocalAdkModel` (fake), `Gemini` ou `LiteLlm` (Cohere). Une valeur inconnue ou une clé absente produit une erreur explicite, jamais un repli vers le fake. Les séquences « aujourd’hui (fake) » et « attendu (live) » sont dans le deck.
+
+1. Copier `.env.example` en `.env`, décommenter **un** profil et coller la clé du groupe.
+2. Relancer Streamlit : `Ctrl+C` dans son terminal, puis `uv run streamlit run app.py`. Le `.env` n’est lu qu’au démarrage.
+3. Observer dans ADK Web : `uv run adk web . --host 127.0.0.1 --port 8001`, ouvrir `http://127.0.0.1:8001`, choisir **adk_agent**, écrire un message, puis cliquer sur un évènement pour voir ce qui part vers le modèle. Si un bandeau de télémétrie apparaît, choisir « No Thanks ».
+
+Le chat ne doit plus afficher « Simulation ». Les concepts internes d’ADK seront étudiés en S3.
+
+#### Éprouver le LLM nu
+
+Poser, en profil live : une question de sens de votre vitrine, « Quelle est la date d’aujourd’hui ? », « Que t’ai-je demandé juste avant ? » et « Présente-toi en une phrase ». Noter les réponses dans le README : le modèle n’a ni instruction métier, ni vos documents, ni accès à Internet, ni mémoire (le starter ouvre une session neuve à chaque question).
+
+### 3. Écrire l’instruction générale
+
+Éditer `prompts/assistant.md` : rôle adapté à votre sujet, ton, longueur maximale, conduite à tenir quand l’assistant ne sait pas. Relancer Streamlit, puis reposer les mêmes questions : le ton change, pas les connaissances. En profil fake, la réponse affiche « Instruction générale reçue » avec la première ligne du fichier. Le fichier est versionné : aucune donnée sensible.
+
+### 4. Construire l’ingestion par un test
 
 **À créer** : `IngestDocuments` dans `application/use_cases/`, recevant un `EmbeddingPort` et un `VectorStorePort` fournis. Commencer avec un seul document, `DeterministicEmbedding` et `InMemoryVectorStore`.
 
 Le test appelle deux fois l’ingestion : découpage borné, IDs stables dérivés du document/version/position, pas de doublon pour la même version. Un changement de modèle d’embedding impose une réindexation ; l’index mémoire le signale déjà. Brancher ensuite `ChromaVectorStore` au bootstrap et ingérer le reste du corpus.
 
-### 4. Construire la réponse en commençant par l’abstention
+### 5. Construire la réponse en commençant par l’abstention
 
 **À créer** : `AskWithRag`, recevant embedding, vector store et le port de génération fourni. Premier test : le store ne retourne rien ; attendre une abstention, zéro source et **zéro appel** au générateur espion. Second test : un passage dépasse le seuil ; vérifier que le prompt contient question et passage numéroté, et que la source retournée provient exactement de ce résultat.
 
 Puis limiter à trois passages, ajouter les citations au prompt et afficher les extraits réellement récupérés dans l’UI : créer `src/filrouge/entrypoints/pages/5_rag.py`, qui apparaît automatiquement dans le menu sous « Questions sourcées ». Les captures du deck montrent le résultat attendu (réponse avec sources, puis abstention). Si une question connue échoue, examiner successivement le texte indexé, le modèle d’embedding, les scores et le seuil. Ne masquer aucun échec par une réponse inventée.
 
-### 5. Rejouer et documenter
+### 6. Rejouer et documenter
 
 Rejouer `uv run pytest` et `uv run ruff check .`, puis les questions de sens et hors corpus dans l’UI. Noter fournisseur, modèle d’embedding, seuil et limites dans le README.
 
