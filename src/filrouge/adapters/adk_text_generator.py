@@ -16,7 +16,7 @@ DEFAULT_INSTRUCTION = "Réponds en français. Respecte les sources et les consig
 
 
 def load_instruction() -> str:
-    """Instruction générale de l'assistant, éditable dans prompts/assistant.md (S2)."""
+    """Instruction générale de l'assistant, éditable dans adapters/prompts/assistant.md (S2)."""
     path = AppConfig.ASSISTANT_INSTRUCTION_FILE
     text = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
     return text or DEFAULT_INSTRUCTION

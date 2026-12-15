@@ -21,7 +21,16 @@ class AppConfig:
     GEMINI_MODEL: str = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     OLLAMA_BASE_URL: str = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
     OLLAMA_MODEL: str = os.environ.get("OLLAMA_MODEL", "llama3")
-    ASSISTANT_INSTRUCTION_FILE: Path = Path(os.environ.get("FILROUGE_ASSISTANT_INSTRUCTION", "prompts/assistant.md"))
+    VECTOR_STORE: str = os.environ.get("FILROUGE_VECTOR_STORE", "memory").strip().lower()
+    CHROMA_DIR: Path = Path(os.environ.get("FILROUGE_CHROMA_DIR", "./data/chroma"))
+    SOURCES_DIR: Path = Path(os.environ.get("FILROUGE_SOURCES_DIR", "./data/sources"))
+    # Le prompt est un détail de la technologie LLM : il vit avec l'adaptateur qui le lit.
+    ASSISTANT_INSTRUCTION_FILE: Path = Path(
+        os.environ.get(
+            "FILROUGE_ASSISTANT_INSTRUCTION",
+            Path(__file__).resolve().parent / "adapters" / "prompts" / "assistant.md",
+        )
+    )
 
     @classmethod
     def get_db_path(cls) -> Path:

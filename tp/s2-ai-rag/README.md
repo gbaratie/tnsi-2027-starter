@@ -7,7 +7,7 @@ Les briques d’architecture du RAG sont **fournies** : types, ports, fakes et a
 ## Objectifs
 
 1. Utiliser le même `TextGeneratorPort` en simulation, avec Cohere ou Gemini, et constater les limites d’un LLM nu.
-2. Donner à l’assistant une instruction générale versionnée (`prompts/assistant.md`).
+2. Donner à l’assistant une instruction générale versionnée (`src/filrouge/adapters/prompts/assistant.md`).
 3. Indexer un petit corpus TXT/Markdown avec des identifiants stables.
 4. Afficher les passages récupérés et leurs sources ; s’abstenir sans preuve.
 5. Conserver des tests déterministes sans réseau.
@@ -48,7 +48,7 @@ Les tests `tests/test_rag_building_blocks.py` montrent comment les utiliser. Il 
 ## Travail demandé
 
 - Constituer le corpus et le jeu de référence : les quatre questions de la vitrine plus une question hors corpus.
-- Passer en live, éprouver le LLM nu, puis écrire l’instruction générale dans `prompts/assistant.md`.
+- Passer en live, éprouver le LLM nu, puis écrire l’instruction générale dans `src/filrouge/adapters/prompts/assistant.md`.
 - Écrire `IngestDocuments` : découpage borné, IDs stables dérivés du document, de la version et de la position, réindexation sans doublon.
 - Écrire `AskWithRag` : au plus trois passages au-dessus d’un seuil, citations dans le prompt, abstention **avant** tout appel au LLM.
 - Afficher la réponse, les sources et les extraits réellement récupérés dans l’UI.
@@ -120,21 +120,285 @@ Poser, en profil live : une question de sens de votre vitrine, « Quelle est la 
 
 ### 3. Écrire l’instruction générale
 
-Éditer `prompts/assistant.md` : rôle adapté à votre sujet, ton, longueur maximale, conduite à tenir quand l’assistant ne sait pas. Relancer Streamlit, puis reposer les mêmes questions : le ton change, pas les connaissances. En profil fake, la réponse affiche « Instruction générale reçue » avec la première ligne du fichier. Le fichier est versionné : aucune donnée sensible.
+Éditer `src/filrouge/adapters/prompts/assistant.md` : rôle adapté à votre sujet, ton, longueur maximale, conduite à tenir quand l’assistant ne sait pas. Relancer Streamlit, puis reposer les mêmes questions : le ton change, pas les connaissances. En profil fake, la réponse affiche « Instruction générale reçue » avec la première ligne du fichier. Le fichier est versionné : aucune donnée sensible.
 
-### 4. Construire l’ingestion par un test
+**Pourquoi dans `adapters/` et pas dans `domain/` ?** Un prompt est écrit pour un LLM : sans modèle de langage, il n’a plus de sens. C’est donc un détail de la technologie, rangé à côté de l’adaptateur qui le lit (`adk_text_generator.py`). Le domaine ne lit aucun fichier et ne connaît aucun modèle. Le prompt oriente le ton ; il ne garantit rien. Une règle qui doit toujours tenir, comme « ne pas répondre sans preuve », est codée dans un use case (étape RAG 7). `FILROUGE_ASSISTANT_INSTRUCTION` permet de pointer vers un autre fichier.
 
-**À créer** : `IngestDocuments` dans `application/use_cases/`, recevant un `EmbeddingPort` et un `VectorStorePort` fournis. Commencer avec un seul document, `DeterministicEmbedding` et `InMemoryVectorStore`.
+### 4. Construire le RAG en neuf étapes
 
-Le test appelle deux fois l’ingestion : découpage borné, IDs stables dérivés du document/version/position, pas de doublon pour la même version. Un changement de modèle d’embedding impose une réindexation ; l’index mémoire le signale déjà. Brancher ensuite `ChromaVectorStore` au bootstrap et ingérer le reste du corpus.
+Chaque étape crée ou complète **un** fichier. Le deck rappelle, pour chacune, le lien avec le RAG et la couche de l’architecture hexagonale concernée.
 
-### 5. Construire la réponse en commençant par l’abstention
+| # | Étape | Fichier | Couche |
+|---|---|---|---|
+| 1 | Lire les types et les ports | `domain/retrieval.py`, `application/ports/` | domaine, ports (fournis) |
+| 2 | Charger le corpus | `adapters/markdown_corpus.py` | adaptateur |
+| 3 | Écrire le test d’ingestion | `tests/test_ingestion.py` | test |
+| 4 | Découper et identifier | `application/use_cases/ingest_documents.py` | use case |
+| 5 | Vectoriser et indexer | idem | use case |
+| 6 | Tester l’abstention | `tests/test_ask_with_rag.py` | test |
+| 7 | Rechercher puis générer | `application/use_cases/ask_with_rag.py` | use case |
+| 8 | Assembler et choisir l’index | `bootstrap.py` | bootstrap |
+| 9 | Afficher réponse et preuves | `entrypoints/pages/5_rag.py` | écran |
 
-**À créer** : `AskWithRag`, recevant embedding, vector store et le port de génération fourni. Premier test : le store ne retourne rien ; attendre une abstention, zéro source et **zéro appel** au générateur espion. Second test : un passage dépasse le seuil ; vérifier que le prompt contient question et passage numéroté, et que la source retournée provient exactement de ce résultat.
+En séance : étapes 1 à 5 (jalon 3), puis 6 à 9 (jalon 4). À terminer avant S3 si besoin.
 
-Puis limiter à trois passages, ajouter les citations au prompt et afficher les extraits réellement récupérés dans l’UI : créer `src/filrouge/entrypoints/pages/5_rag.py`, qui apparaît automatiquement dans le menu sous « Questions sourcées ». Les captures du deck montrent le résultat attendu (réponse avec sources, puis abstention). Si une question connue échoue, examiner successivement le texte indexé, le modèle d’embedding, les scores et le seuil. Ne masquer aucun échec par une réponse inventée.
+#### Étape 1 — Lire les types et les ports (fournis)
 
-### 6. Rejouer et documenter
+`Document` est un fichier source (id, titre, texte, version). `Chunk` est un passage citable qui garde son document, sa position et sa version. `EmbeddingPort.embed` transforme des textes en vecteurs ; `VectorStorePort` range (`upsert`) et cherche (`search`). Lancer `uv run pytest tests/test_rag_building_blocks.py` pour voir comment ils s’utilisent.
+
+Exemple de ce que produira l’étape 4 :
+
+```text
+Document(id="guide", version="v1", text="Premier paragraphe.\n\nDeuxième paragraphe.")
+→ Chunk(id="guide:v1:0", position=0, text="Premier paragraphe.")
+→ Chunk(id="guide:v1:1", position=1, text="Deuxième paragraphe.")
+```
+
+#### Étape 2 — Charger le corpus (`src/filrouge/adapters/markdown_corpus.py`)
+
+Lire le disque est une entrée/sortie : c’est un adaptateur.
+
+```python
+from pathlib import Path
+
+from filrouge.domain.retrieval import Document
+
+
+def load_markdown_documents(directory: Path, version: str = "v1") -> list[Document]:
+    """Un fichier = un Document ; le nom du fichier sert d'identifiant."""
+    files = sorted([*directory.glob("*.md"), *directory.glob("*.txt")])
+    return [
+        Document(
+            id=path.stem,
+            title=path.stem.replace("-", " ").title(),
+            text=path.read_text(encoding="utf-8"),
+            version=version,
+        )
+        for path in files
+    ]
+```
+
+#### Étape 3 — Écrire le test d’ingestion (`tests/test_ingestion.py`)
+
+```python
+from filrouge.adapters.deterministic_embedding import DeterministicEmbedding
+from filrouge.adapters.in_memory_vector_store import InMemoryVectorStore
+from filrouge.application.use_cases.ingest_documents import IngestDocuments
+from filrouge.domain.retrieval import Document
+
+
+def test_ingestion_is_idempotent() -> None:
+    store = InMemoryVectorStore()
+    ingest = IngestDocuments(DeterministicEmbedding(), store)
+    doc = Document(id="guide", title="Guide", version="v1",
+                   text="Premier paragraphe.\n\nDeuxième paragraphe.")
+
+    assert ingest.execute([doc]) == 2   # deux paragraphes, deux passages
+    ingest.execute([doc])              # on réindexe la même version
+    assert store.size == 2             # … sans doublon
+```
+
+`uv run pytest tests/test_ingestion.py` échoue sur l’import : c’est attendu tant que le use case n’existe pas.
+
+#### Étapes 4 et 5 — Découper, vectoriser, indexer (`src/filrouge/application/use_cases/ingest_documents.py`)
+
+```python
+from filrouge.application.ports.embedding import EmbeddingPort
+from filrouge.application.ports.vector_store import VectorStorePort
+from filrouge.domain.retrieval import Chunk, Document
+
+
+class IngestDocuments:
+    def __init__(self, embedding: EmbeddingPort, vector_store: VectorStorePort,
+                 max_chars: int = 800) -> None:
+        self._embedding = embedding
+        self._vector_store = vector_store
+        self._max_chars = max_chars
+
+    def execute(self, documents: list[Document]) -> int:           # étape 5
+        chunks = [chunk for document in documents
+                  for chunk in self._split(document)]
+        embeddings = self._embedding.embed([chunk.text for chunk in chunks])
+        self._vector_store.upsert(chunks, embeddings,
+                                  self._embedding.model_name)
+        return len(chunks)
+
+    def _split(self, document: Document) -> list[Chunk]:             # étape 4
+        paragraphs = [p.strip() for p in document.text.split("\n\n") if p.strip()]
+        pieces = [p[i : i + self._max_chars]
+                  for p in paragraphs for i in range(0, len(p), self._max_chars)]
+        return [
+            Chunk(id=f"{document.id}:{document.version}:{position}",
+                  document_id=document.id, source_name=document.title,
+                  text=text, position=position, version=document.version)
+            for position, text in enumerate(pieces)
+        ]
+```
+
+L’identifiant `document:version:position` rend l’ingestion idempotente : même entrée, même ID, donc `upsert` remplace au lieu d’ajouter. Une nouvelle version produit de nouveaux IDs (`guide:v2:0`). Si le compte augmente à la seconde ingestion, afficher les IDs des deux passages. Un changement de modèle d’embedding impose une réindexation ; l’index mémoire le signale déjà.
+
+> **En production, on n’écrit pas son découpeur.** Les frameworks RAG les plus répandus en fournissent : LangChain (`RecursiveCharacterTextSplitter`, paquet `langchain-text-splitters`) et LlamaIndex (`SentenceSplitter`, `MarkdownNodeParser`). Ils découpent par paragraphe, phrase ou titre, avec deux réglages communs : la taille du passage (`chunk_size`) et le chevauchement entre passages (`chunk_overlap`), mesurés en caractères ou en tokens. Notre `_split` est une version simplifiée du découpage récursif, sans chevauchement, écrite pour voir ce qui se passe. Pour brancher un framework sans le faire entrer dans le use case : un port `TextSplitterPort.split(text) -> list[str]` et un adaptateur ; les identifiants `document:version:position` et l’idempotence restent dans `IngestDocuments`.
+
+#### Étape 6 — Tester l’abstention d’abord (`tests/test_ask_with_rag.py`)
+
+Mêmes imports qu’à l’étape 3, plus `AskWithRag` et `ChatReply` (`filrouge.domain.chat`).
+
+```python
+class SpyGenerator:  # faux TextGeneratorPort : compte les appels
+    calls = 0
+
+    def generate_reply(self, message: str) -> ChatReply:
+        self.calls += 1
+        return ChatReply(text=message)
+
+
+def test_abstains_without_calling_the_model() -> None:
+    embedding, store, spy = DeterministicEmbedding(), InMemoryVectorStore(), SpyGenerator()
+    doc = Document("amina", "Amina Sol", "Amina Sol joue de la trompette.", "v1")
+    IngestDocuments(embedding, store).execute([doc])
+
+    reply = AskWithRag(embedding, store, spy).execute("Combien coûte un abonnement ?")
+
+    assert reply.is_abstention and reply.sources == ()
+    assert spy.calls == 0
+
+
+def test_answers_with_the_retrieved_source() -> None:
+    embedding, store, spy = DeterministicEmbedding(), InMemoryVectorStore(), SpyGenerator()
+    doc = Document("amina", "Amina Sol", "Amina Sol joue de la trompette.", "v1")
+    IngestDocuments(embedding, store).execute([doc])
+
+    reply = AskWithRag(embedding, store, spy).execute("Qui joue de la trompette ?")
+
+    assert not reply.is_abstention and spy.calls == 1
+    assert reply.sources[0].chunk_id == "amina:v1:0"
+    assert "[SOURCE 1 — Amina Sol]" in reply.answer   # l'espion renvoie le prompt reçu
+```
+
+#### Étape 7 — Rechercher, s’abstenir, générer (`src/filrouge/application/use_cases/ask_with_rag.py`)
+
+```python
+from filrouge.application.ports.embedding import EmbeddingPort
+from filrouge.application.ports.text_generator import TextGeneratorPort
+from filrouge.application.ports.vector_store import VectorStorePort
+from filrouge.domain.retrieval import RagReply, RagSource
+
+ABSTENTION_MESSAGE = "Je ne dispose pas de preuve suffisante dans le corpus pour répondre."
+
+
+class AskWithRag:
+    def __init__(self, embedding: EmbeddingPort, vector_store: VectorStorePort,
+                 text_generator: TextGeneratorPort, *,
+                 min_score: float = 0.15, max_sources: int = 3) -> None:
+        self._embedding = embedding
+        self._vector_store = vector_store
+        self._text_generator = text_generator
+        self._min_score = min_score
+        self._max_sources = max_sources
+
+    def execute(self, question: str) -> RagReply:
+        vector = self._embedding.embed([question])[0]               # R : chercher
+        retrieved = self._vector_store.search(
+            vector, limit=self._max_sources, min_score=self._min_score,
+            embedding_model=self._embedding.model_name)
+        if not retrieved:                                           # abstention
+            return RagReply(answer=ABSTENTION_MESSAGE, sources=(), is_abstention=True)
+        sources = tuple(RagSource(r.chunk.id, r.chunk.source_name, r.chunk.text, r.score)
+                        for r in retrieved)
+        context = "\n\n".join(f"[SOURCE {i} — {s.source_name}]\n{s.passage}"
+                              for i, s in enumerate(sources, start=1))     # A : augmenter
+        prompt = ("Réponds uniquement à partir des sources ci-dessous. "
+                  "Cite-les sous la forme [SOURCE n].\n\n"
+                  f"Question : {question}\n\n{context}")
+        reply = self._text_generator.generate_reply(prompt)          # G : générer
+        return RagReply(answer=reply.text, sources=sources, is_abstention=False)
+```
+
+`uv run pytest tests/test_ask_with_rag.py` → 2 passed. Si une question connue échoue, examiner successivement le texte indexé, le modèle d’embedding, les scores et le seuil. Ne masquer aucun échec par une réponse inventée.
+
+#### Étape 8 — Assembler au bootstrap (`src/filrouge/bootstrap.py`)
+
+`AppConfig` lit déjà `FILROUGE_VECTOR_STORE` (`memory` par défaut), `FILROUGE_CHROMA_DIR` et `FILROUGE_SOURCES_DIR`. Ajouter au bootstrap existant :
+
+```python
+from pathlib import Path
+
+from filrouge.adapters.chroma_vector_store import ChromaVectorStore
+from filrouge.adapters.deterministic_embedding import DeterministicEmbedding
+from filrouge.adapters.in_memory_vector_store import InMemoryVectorStore
+from filrouge.adapters.markdown_corpus import load_markdown_documents
+from filrouge.application.ports.vector_store import VectorStorePort
+from filrouge.application.use_cases.ask_with_rag import AskWithRag
+from filrouge.application.use_cases.ingest_documents import IngestDocuments
+from filrouge.config import AppConfig
+from filrouge.domain.exceptions import ConfigurationError
+from filrouge.domain.retrieval import Document
+
+FALLBACK_CORPUS = Path("tp/fixtures/music-library/corpus")
+
+
+@dataclass
+class RagContainer:
+    ingest_documents: IngestDocuments
+    ask_with_rag: AskWithRag
+
+
+def build_vector_store(kind: str | None = None) -> VectorStorePort:
+    kind = kind or AppConfig.VECTOR_STORE            # lu dans le .env
+    if kind == "memory":
+        return InMemoryVectorStore()
+    if kind == "chroma":
+        return ChromaVectorStore(str(AppConfig.CHROMA_DIR))
+    raise ConfigurationError(f"FILROUGE_VECTOR_STORE inconnu : {kind!r}")
+
+
+def load_corpus() -> tuple[Path, list[Document]]:
+    for directory in (AppConfig.SOURCES_DIR, FALLBACK_CORPUS):
+        documents = load_markdown_documents(directory) if directory.is_dir() else []
+        if documents:
+            return directory, documents
+    raise ConfigurationError("Aucun document dans data/sources/ ni dans le corpus de secours.")
+
+
+def create_rag() -> RagContainer:
+    embedding = DeterministicEmbedding()            # même modèle partout
+    store = build_vector_store()
+    return RagContainer(
+        ingest_documents=IngestDocuments(embedding, store),
+        ask_with_rag=AskWithRag(embedding, store, build_text_generator()),
+    )
+```
+
+Pour passer à Chroma : `FILROUGE_VECTOR_STORE=chroma` dans `.env` (extra `rag` installé). L’index persiste dans `data/chroma/`, non versionné. Use cases et écran ne changent pas.
+
+#### Étape 9 — Afficher réponse et preuves (`src/filrouge/entrypoints/pages/5_rag.py`)
+
+La page apparaît automatiquement dans le menu sous « Questions sourcées ».
+
+```python
+import streamlit as st
+
+from filrouge.bootstrap import create_rag, load_corpus
+
+st.header("📚 Question-réponse sourcée")
+if "rag" not in st.session_state:                   # indexer une seule fois
+    rag = create_rag()
+    rag.ingest_documents.execute(load_corpus()[1])
+    st.session_state["rag"] = rag
+rag = st.session_state["rag"]
+
+question = st.text_input("Question")
+if question:
+    reply = rag.ask_with_rag.execute(question)
+    (st.warning if reply.is_abstention else st.success)(reply.answer)
+    for source in reply.sources:
+        with st.expander(f"{source.source_name} · {source.chunk_id} · {source.score:.2f}"):
+            st.write(source.passage)
+```
+
+Les captures du deck montrent le résultat attendu (réponse avec sources, puis abstention).
+
+### 5. Rejouer et documenter
 
 Rejouer `uv run pytest` et `uv run ruff check .`, puis les questions de sens et hors corpus dans l’UI. Noter fournisseur, modèle d’embedding, seuil et limites dans le README.
 

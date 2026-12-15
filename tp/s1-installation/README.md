@@ -63,7 +63,7 @@ Résultat attendu : la dernière ligne de pytest indique `passed`, sans `failed`
 | `app.py` | Lance Streamlit |
 | `tests/` | `uv run pytest` |
 | `AGENTS.md` | Règles lues par Copilot et les autres agents de codage |
-| `prompts/`, `.env.example` | Serviront en S2 |
+| `src/filrouge/adapters/prompts/`, `.env.example` | Serviront en S2 |
 | `.env`, `data/` | Jamais versionnés |
 
 ```bash
