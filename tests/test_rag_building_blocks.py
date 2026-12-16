@@ -6,8 +6,10 @@ d'ingestion et de question-réponse viennent s'ajouter à côté.
 
 import pytest
 
+from filrouge import bootstrap
 from filrouge.adapters.deterministic_embedding import DeterministicEmbedding
 from filrouge.adapters.in_memory_vector_store import InMemoryVectorStore
+from filrouge.bootstrap import build_vector_store, create_rag
 from filrouge.domain.exceptions import ConfigurationError
 from filrouge.domain.retrieval import Chunk, Document
 
@@ -62,3 +64,30 @@ def test_search_refuses_an_index_built_with_another_model() -> None:
 
     with pytest.raises(ConfigurationError, match="réindexation"):
         store.search(asked_with.embed(["trompette"])[0], limit=3, min_score=0.0, embedding_model=asked_with.model_name)
+
+
+def test_bootstrap_builds_memory_store_and_rag_container(monkeypatch) -> None:
+    monkeypatch.setattr(bootstrap.AppConfig, "VECTOR_STORE", "memory")
+    store = build_vector_store("memory")
+    rag = create_rag()
+
+    assert isinstance(store, InMemoryVectorStore)
+    assert rag.ingest_documents is not None
+    assert rag.ask_with_rag is not None
+
+
+def test_bootstrap_rejects_unknown_vector_store() -> None:
+    with pytest.raises(ConfigurationError, match="FILROUGE_VECTOR_STORE inconnu"):
+        build_vector_store("unknown")
+
+
+def test_bootstrap_loads_available_corpus(tmp_path, monkeypatch) -> None:
+    corpus_file = tmp_path / "guide.md"
+    corpus_file.write_text("# Guide\n\nContenu synthétique.", encoding="utf-8")
+    monkeypatch.setattr(bootstrap.AppConfig, "SOURCES_DIR", tmp_path)
+    monkeypatch.setattr(bootstrap, "FALLBACK_CORPUS", tmp_path / "fallback")
+
+    directory, documents = bootstrap.load_corpus()
+
+    assert directory == tmp_path
+    assert [document.id for document in documents] == ["guide"]
