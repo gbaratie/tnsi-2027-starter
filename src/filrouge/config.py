@@ -23,6 +23,7 @@ class AppConfig:
     OLLAMA_MODEL: str = os.environ.get("OLLAMA_MODEL", "llama3")
     VECTOR_STORE: str = os.environ.get("FILROUGE_VECTOR_STORE", "memory").strip().lower()
     CHROMA_DIR: Path = Path(os.environ.get("FILROUGE_CHROMA_DIR", "./data/chroma"))
+    GRAPH_STORE: str = os.environ.get("FILROUGE_GRAPH_STORE", "memory").strip().lower()
     SOURCES_DIR: Path = Path(os.environ.get("FILROUGE_SOURCES_DIR", "./data/sources"))
     # Le prompt est un détail de la technologie LLM : il vit avec l'adaptateur qui le lit.
     ASSISTANT_INSTRUCTION_FILE: Path = Path(

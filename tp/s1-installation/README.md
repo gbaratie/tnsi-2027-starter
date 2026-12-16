@@ -23,6 +23,18 @@ Aujourd’hui, aucune clé API, aucun modèle local ni service distant : l’app
 
 Les commandes partent de la racine de votre fork.
 
+Le deck suit sept étapes ; chacune se termine par une vérification et deux encarts : **pourquoi** cette étape, et **où** elle se trouve dans le dépôt.
+
+| # | Étape | Commande ou fichier | Vérifier |
+|---|---|---|---|
+| 1 | Installer uv | `uv --version` | un numéro de version s’affiche |
+| 2 | Forker et cloner | `git clone …` puis `git remote -v` | `origin` pointe vers le fork du groupe |
+| 3 | Installer et tester | `uv sync --group dev` puis `uv run pytest` | « passed », sans « failed » |
+| 4 | Lancer l’application | `uv run streamlit run app.py` | la vitrine s’ouvre sur `http://localhost:8501` |
+| 5 | Personnaliser la vitrine | `src/filrouge/entrypoints/pages/1_projet.py` | la vitrine s’affiche chez un autre membre après `git pull` |
+| 6 | Configurer Copilot | chat Copilot, `#file:AGENTS.md` | une réponse sur le dépôt en mode Ask |
+| 7 | Prendre les réflexes VS Code | ⌘P · ⇧⌘V · Ctrl+` | le README du TP s’affiche mis en forme |
+
 ### 1. Installer uv (10 min)
 
 ```bash

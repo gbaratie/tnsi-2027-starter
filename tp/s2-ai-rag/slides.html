@@ -179,7 +179,7 @@
 .prompt-place .check{padding:13px 20px!important;font-size:23px!important;line-height:1.35}
 </style>
 <!-- deck-review:start -->
-<script type="application/json" id="review-config">{"deckId": "tp-s2-ai-rag", "sourcePath": "starter/tp/s2-ai-rag/slides.html", "sourceHash": "sha256:07a7074ab927a4fdde18fb95fa73a231c315ed84b1e56f4e189c97351a17739b"}</script>
+<script type="application/json" id="review-config">{"deckId": "tp-s2-ai-rag", "sourcePath": "starter/tp/s2-ai-rag/slides.html", "sourceHash": "sha256:eb6a1f33350175774c00432d0cebaacac8aedc32f18b9dd237b48f3717072859"}</script>
 <script type="application/json" id="review-layouts">[{"id": "cover-photo", "label": "Couverture photographique", "description": "Une photo plein cadre, un voile marine et un grand titre pour introduire un sujet."}, {"id": "photo-explanation", "label": "Photo + explications", "description": "Une photo d\u2019un c\u00f4t\u00e9, les id\u00e9es ou responsabilit\u00e9s expliqu\u00e9es de l\u2019autre."}, {"id": "diagram-explanation", "label": "Sch\u00e9ma + explications", "description": "Un sch\u00e9ma de m\u00e9canisme ou d\u2019architecture accompagn\u00e9 de ses principes et de sa l\u00e9gende."}, {"id": "sequence", "label": "Diagramme de s\u00e9quence", "description": "Des participants, des appels et des retours pour expliquer un flux dans son ordre d\u2019ex\u00e9cution."}, {"id": "steps-code", "label": "\u00c9tapes + code", "description": "Un pas \u00e0 pas \u00e0 c\u00f4t\u00e9 d\u2019un extrait de code, avec un r\u00e9sultat attendu ou une v\u00e9rification."}, {"id": "comparison", "label": "Comparaison", "description": "Deux ou plusieurs options mises en regard avec les m\u00eames crit\u00e8res."}, {"id": "visual-summary", "label": "Synth\u00e8se visuelle", "description": "Une vue d\u2019ensemble qui relie les concepts, leurs r\u00f4les et leurs relations."}, {"id": "workshop-board", "label": "Consignes de TP", "description": "Les actions, livrables et v\u00e9rifications r\u00e9unis sur une vue statique \u00e0 laisser projet\u00e9e."}]</script>
 <script>
 /* Floating review panel: pointer and keyboard movement, with local UI preferences. */
@@ -1468,6 +1468,56 @@ scale(){const apply=()=>{const f=Math.min(innerWidth/1920,innerHeight/1080);this
 bind(){document.getElementById('prev').onclick=()=>this.show(this.index-1);document.getElementById('next').onclick=()=>this.show(this.index+1);document.getElementById('tp-board').onclick=()=>this.show(this.boardIndex());addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey)return;if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.show(this.index+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.index-1)}if(e.key==='Home'){e.preventDefault();this.show(0)}if(e.key==='End'||e.key.toLowerCase()==='t'){e.preventDefault();this.show(this.slides.length-1)}});let locked=false;addEventListener('wheel',e=>{if(locked||Math.abs(e.deltaY)<10)return;locked=true;this.show(this.index+(e.deltaY>0?1:-1));setTimeout(()=>locked=false,500)},{passive:true});let start=null;addEventListener('touchstart',e=>{const p=e.changedTouches[0];start={x:p.screenX,y:p.screenY}},{passive:true});addEventListener('touchend',e=>{if(!start)return;const p=e.changedTouches[0],dx=p.screenX-start.x,dy=p.screenY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))this.show(this.index+(dx<0?1:-1));start=null},{passive:true})}
 show(i){this.index=Math.max(0,Math.min(Number.isFinite(i)?i:0,this.slides.length-1));history.replaceState(null,'',`#slide-${this.index+1}`);this.slides.forEach((s,n)=>{const active=n===this.index;s.classList.toggle('active',active);s.classList.toggle('visible',active);s.inert=!active;s.setAttribute('aria-hidden',String(!active))});document.getElementById('counter').textContent=`${this.index+1} / ${this.slides.length}`;document.getElementById('progress').style.width=`${(this.index+1)/this.slides.length*100}%`}}
 const deck = new SlidePresentation();
+</script>
+<style id="copy-code-style">
+.copy-wrap{position:relative;min-width:0}
+.copy-btn{position:absolute;top:6px;right:6px;z-index:5;padding:6px 12px;border:1px solid #a6c8ff;border-radius:3px;
+  background:#001a4d;color:#edf4ff;font:500 16px/1 var(--mono,monospace);letter-spacing:.04em;cursor:pointer;
+  opacity:0;transition:opacity .15s}
+.copy-wrap:hover .copy-btn,.copy-btn:focus-visible,.copy-btn.done{opacity:1}
+.copy-btn:hover{background:#a6c8ff;color:#00205b}
+.copy-btn.done{background:#24a148;border-color:#24a148;color:#fff}
+.s-light .copy-wrap .copy-btn{background:#00205b}
+@media (hover:none){.copy-btn{opacity:.85}}
+@media print{.copy-btn{display:none!important}}
+html.final-state .copy-btn{display:none!important}
+</style>
+<script id="copy-code-script">
+(() => {
+  'use strict';
+  // Texte à copier : pour une sortie de terminal, seulement les commandes « $ ».
+  const textOf = pre => {
+    const text = pre.innerText.replace(/\n$/, '');
+    if (!pre.classList.contains('out')) return text;
+    const commands = text.split('\n').filter(line => line.startsWith('$ ')).map(line => line.slice(2));
+    return commands.length ? commands.join('\n') : text;
+  };
+  const copy = async text => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (error) {
+      const area = Object.assign(document.createElement('textarea'), {value: text});
+      area.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(area); area.select();
+      const ok = document.execCommand('copy'); area.remove(); return ok;
+    }
+  };
+  const addButtons = () => document.querySelectorAll('section.slide pre').forEach(pre => {
+    if (pre.parentElement.classList.contains('copy-wrap')) return;
+    const wrap = document.createElement('div'); wrap.className = 'copy-wrap';
+    pre.replaceWith(wrap); wrap.appendChild(pre);
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'copy-btn'; button.textContent = 'Copier';
+    button.setAttribute('aria-label', 'Copier le code');
+    button.addEventListener('click', async event => {
+      event.stopPropagation(); event.preventDefault();
+      const ok = await copy(textOf(pre));
+      button.textContent = ok ? 'Copié ✓' : 'Échec'; button.classList.toggle('done', ok);
+      button.blur();  // la barre d'espace doit rester dédiée à la navigation
+      setTimeout(() => { button.textContent = 'Copier'; button.classList.remove('done'); }, 1600);
+    });
+    wrap.appendChild(button);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
+  else addButtons();
+})();
 </script>
 </body>
 </html>

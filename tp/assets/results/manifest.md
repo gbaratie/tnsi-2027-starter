@@ -14,7 +14,8 @@ Captures réelles du parcours de démonstration « Ma Musicothèque », produite
 | `s3-agent-limited.png` | S3 | Agent `limited` : sixième tool refusé |
 | `s3-terminal-tests.png` | S3 | Tests de l'agent sans réseau |
 | `s4-terminal-api.png` | S4 | Route HTTP : réponse 200 et entrée refusée 422 |
-| `s5-terminal-compare.png` | S5 | Comparaison RAG / GraphRAG sur quatre questions |
+| `s5-agent-graph.png` | S5 | Agent qui interroge le graphe par le tool `find_connections` |
+| `s5-terminal-compare.png` | S5 | Bonus : comparaison RAG / GraphRAG sur quatre questions |
 | `s6-terminal-red-green.png` | S6 | Test rouge, puis suite verte après l'amélioration |
 | `s7-terminal-fresh.png` | S7 | Installation fraîche depuis Git |
 

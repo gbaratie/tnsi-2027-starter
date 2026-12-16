@@ -28,6 +28,19 @@ Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** 
 
 Le bouton **Consignes** et la touche **T** affichent la dernière slide : elle reste projetable pendant le travail, sans étape cachée. Les deux slides qui la précèdent listent **ce qu’il faut préparer pour S7, puis pour la soutenance**. **Début/Home** revient à la couverture. Le [PDF](slides.pdf) conserve la même vue de travail.
 
+Le deck suit huit étapes : cinq en S6 (améliorer), trois en S7 (livrer). Chaque atelier rappelle **pourquoi** l’étape compte et **où** placer le changement dans l’architecture.
+
+| # | Étape | Fichier ou preuve | Séance |
+|---|---|---|---|
+| 1 | Choisir une faiblesse observée | `docs/improvement.md` (problème) | S6 |
+| 2 | Mesurer le point de départ | même scénario, résultat capturé | S6 |
+| 3 | Réduire à une expérience | `docs/improvement.md` (critère) | S6 |
+| 4 | Issue, test rouge, agent de codage | `tests/test_improvement.py` | S6 |
+| 5 | Implémenter au bon endroit | règle → `domain/` · orchestration → `use_cases/` · technologie → `adapters/` | S6 |
+| 6 | Installer depuis un clone neuf | `git clone`, `uv sync --extra all --group dev` | S7 |
+| 7 | Contrôler la livraison | `.env.example`, README, scripts de reconstruction | S7 |
+| 8 | Répéter la démonstration | les cinq questions du jeu de référence | S7 |
+
 ### 1. Choisir une amélioration à partir d’une trace
 
 Rejouer le jeu de référence et noter un défaut réel. **À créer** : `docs/improvement.md`, contenant problème, entrée précise, résultat avant, critère attendu et limite connue. Choisir une évolution réalisable dans la séance : réglage de recherche, nouvelle relation prouvée, tool utile, validation ou parcours reproductible.
