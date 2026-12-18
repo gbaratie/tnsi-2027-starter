@@ -7,12 +7,13 @@ import pytest
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
+from pydantic import Field
 
-from filrouge.adapters.adk_models import build_adk_model
-from filrouge.adapters.adk_text_generator import AdkTextGenerator
-from filrouge.bootstrap import create_application
-from filrouge.config import AppConfig
-from filrouge.domain.exceptions import ConfigurationError, GenerationError, ValidationError
+from app.adapters.adk_models import build_adk_model
+from app.adapters.adk_text_generator import AdkTextGenerator
+from app.bootstrap import create_application
+from app.config import AppConfig
+from app.domain.exceptions import ConfigurationError, GenerationError, ValidationError
 
 
 def test_default_chat_runs_adk_without_network_or_creating_data(tmp_path, monkeypatch):
@@ -86,3 +87,28 @@ def test_model_error_is_visible_sanitized_and_never_falls_back():
         generator.generate_reply("Question")
     assert "RuntimeError" in error.value.message
     assert "sensitive" not in error.value.message
+
+
+class CountingModel(BaseLlm):
+    """Retient combien de messages utilisateur le modèle reçoit à chaque appel."""
+
+    model: str = "test-counting"
+    seen: list[int] = Field(default_factory=list)
+
+    async def generate_content_async(self, llm_request, stream=False):
+        self.seen.append(sum(1 for content in llm_request.contents if content.role == "user"))
+        yield LlmResponse(content=types.Content(role="model", parts=[types.Part(text="ok")]))
+
+
+@pytest.mark.parametrize("keep_history,expected", [(True, [1, 2]), (False, [1, 1])])
+def test_chat_sends_previous_messages_only_when_history_is_kept(keep_history, expected):
+    generator = AdkTextGenerator("fake", keep_history=keep_history)
+    generator.agent.model = CountingModel()
+    generator.generate_reply("Quelle est la date ?")
+    generator.generate_reply("Que t'ai-je demandé juste avant ?")
+    assert generator.agent.model.seen == expected
+
+
+def test_application_chat_keeps_history():
+    app = create_application()
+    assert app.chat_with_simulation._text_generator.keep_history

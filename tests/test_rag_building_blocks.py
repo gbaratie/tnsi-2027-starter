@@ -6,10 +6,10 @@ d'ingestion et de question-réponse viennent s'ajouter à côté.
 
 import pytest
 
-from filrouge.adapters.deterministic_embedding import DeterministicEmbedding
-from filrouge.adapters.in_memory_vector_store import InMemoryVectorStore
-from filrouge.domain.exceptions import ConfigurationError
-from filrouge.domain.retrieval import Chunk, Document
+from app.adapters.deterministic_embedding import DeterministicEmbedding
+from app.adapters.in_memory_vector_store import InMemoryVectorStore
+from app.domain.exceptions import ConfigurationError
+from app.domain.retrieval import Chunk, Document
 
 
 def make_chunk(chunk_id: str, text: str) -> Chunk:
@@ -62,3 +62,32 @@ def test_search_refuses_an_index_built_with_another_model() -> None:
 
     with pytest.raises(ConfigurationError, match="réindexation"):
         store.search(asked_with.embed(["trompette"])[0], limit=3, min_score=0.0, embedding_model=asked_with.model_name)
+
+
+def test_list_and_clear_the_index() -> None:
+    embedding = DeterministicEmbedding()
+    store = InMemoryVectorStore()
+    chunks = [make_chunk(f"doc-1:v1:{index}", f"passage {index}") for index in (1, 0)]
+    store.upsert(chunks, embedding.embed([chunk.text for chunk in chunks]), embedding.model_name)
+
+    assert len(store.list_chunks()) == 2
+    store.clear()
+    assert store.list_chunks() == []
+
+
+def test_chroma_store_honours_the_same_contract(tmp_path) -> None:
+    pytest.importorskip("chromadb")
+    from app.adapters.chroma_vector_store import ChromaVectorStore
+
+    embedding = DeterministicEmbedding()
+    store = ChromaVectorStore(str(tmp_path / "chroma"))
+    chunk = make_chunk("doc-1:v1:0", "Amina joue de la trompette.")
+    for _ in range(2):
+        store.upsert([chunk], embedding.embed([chunk.text]), embedding.model_name)
+
+    assert store.list_chunks() == [chunk]
+    found = store.search(embedding.embed(["trompette"])[0], limit=3, min_score=0.0,
+                         embedding_model=embedding.model_name)
+    assert [result.chunk.id for result in found] == ["doc-1:v1:0"]
+    store.clear()
+    assert store.list_chunks() == []

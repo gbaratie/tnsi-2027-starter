@@ -30,8 +30,8 @@ Le deck suit sept étapes ; chacune se termine par une vérification et deux enc
 | 1 | Installer uv | `uv --version` | un numéro de version s’affiche |
 | 2 | Forker et cloner | `git clone …` puis `git remote -v` | `origin` pointe vers le fork du groupe |
 | 3 | Installer et tester | `uv sync --group dev` puis `uv run pytest` | « passed », sans « failed » |
-| 4 | Lancer l’application | `uv run streamlit run app.py` | la vitrine s’ouvre sur `http://localhost:8501` |
-| 5 | Personnaliser la vitrine | `src/filrouge/entrypoints/pages/1_projet.py` | la vitrine s’affiche chez un autre membre après `git pull` |
+| 4 | Lancer l’application | `uv run streamlit run main.py` | la vitrine s’ouvre sur `http://localhost:8501` |
+| 5 | Personnaliser la vitrine | `src/app/entrypoints/pages/1_projet.py` | la vitrine s’affiche chez un autre membre après `git pull` |
 | 6 | Configurer Copilot | chat Copilot, `#file:AGENTS.md` | une réponse sur le dépôt en mode Ask |
 | 7 | Prendre les réflexes VS Code | ⌘P · ⇧⌘V · Ctrl+` | le README du TP s’affiche mis en forme |
 
@@ -71,22 +71,22 @@ Résultat attendu : la dernière ligne de pytest indique `passed`, sans `failed`
 | Élément | Rôle aujourd’hui |
 |---|---|
 | `README.md`, `tp/s1-installation/README.md` | À lire |
-| `src/filrouge/entrypoints/pages/1_projet.py` | **La vitrine à modifier** |
-| `app.py` | Lance Streamlit |
+| `src/app/entrypoints/pages/1_projet.py` | **La vitrine à modifier** |
+| `main.py` | Lance Streamlit |
 | `tests/` | `uv run pytest` |
 | `AGENTS.md` | Règles lues par Copilot et les autres agents de codage |
-| `src/filrouge/adapters/prompts/`, `.env.example` | Serviront en S2 |
+| `src/app/adapters/prompts/`, `.env.example` | Serviront en S2 |
 | `.env`, `data/` | Jamais versionnés |
 
 ```bash
-uv run streamlit run app.py
+uv run streamlit run main.py
 ```
 
 Ouvrir `http://localhost:8501` : le navigateur ne s’ouvre pas tout seul, et `.streamlit/config.toml` évite la question « Email » de Streamlit (si elle apparaît quand même, appuyer sur Entrée). La page **Projet** est la vitrine.
 
 Ouvrir la vitrine dans VS Code avec **⌘P** (Ctrl+P) puis « 1_projet », et réécrire : titre, problème, utilisateurs, valeur attendue, sources de données envisagées et **une question par type** :
 
-| Type | Ce que la question teste | Exemple (fil rouge) |
+| Type | Ce que la question teste | Exemple (musicothèque) |
 |---|---|---|
 | Exacte | Un filtre sur des données structurées | Quels morceaux « focus » durent moins de cinq minutes ? |
 | Sens | Une réponse présente dans un texte | Quel album d’Amina Sol convient à une écoute nocturne ? |
@@ -129,7 +129,7 @@ Essayer l’aperçu Markdown sur ce README : titres et tableaux s’affichent mi
 | Symptôme | Remède |
 |---|---|
 | `uv` introuvable | Rouvrir le terminal ; sinon relancer l’installeur |
-| Port 8501 occupé | `uv run streamlit run app.py --server.port 8502` |
+| Port 8501 occupé | `uv run streamlit run main.py --server.port 8502` |
 | Clone du dépôt modèle | `git remote set-url origin https://github.com/<votre-compte>/tnsi-2027-starter.git` |
 | Proxy d’entreprise | Poste personnel ou réseau de l’université |
 | Push refusé | Être invité sur le fork, puis `git pull --rebase` |

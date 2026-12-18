@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from filrouge.adapters.in_memory_graph_search import InMemoryGraphSearch
-from filrouge.adapters.neo4j_graph_loader import load_entities, load_relations, rebuild_graph
-from filrouge.domain.exceptions import ValidationError
+from app.adapters.in_memory_graph_search import InMemoryGraphSearch
+from app.adapters.neo4j_graph_loader import load_entities, load_relations, rebuild_graph
+from app.domain.exceptions import ValidationError
 
 FIXTURES = Path(__file__).resolve().parents[1] / "tp/fixtures/music-library"
 

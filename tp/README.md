@@ -1,6 +1,6 @@
 # Parcours des TP — Starter étudiant
 
-Ce dossier contient les points de départ nécessaires pour réaliser le projet fil rouge. Chaque groupe adapte les exemples à **son propre domaine**. La musicothèque personnelle sert uniquement de jeu de données de secours et d'exemple commun pendant les démonstrations.
+Ce dossier contient les points de départ nécessaires pour réaliser votre projet de groupe. Chaque groupe adapte les exemples à **son propre domaine**. La musicothèque personnelle sert uniquement de jeu de données de secours et d'exemple commun pendant les démonstrations.
 
 | Séance | Consigne | Deck guidé | Résultat attendu |
 |---|---|---|---|

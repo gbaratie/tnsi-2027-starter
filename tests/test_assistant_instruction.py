@@ -1,8 +1,8 @@
 """L'instruction générale est lue dans un fichier et parvient au modèle."""
 
-from filrouge.adapters import adk_text_generator
-from filrouge.adapters.adk_text_generator import DEFAULT_INSTRUCTION, AdkTextGenerator, load_instruction
-from filrouge.config import AppConfig
+from app.adapters import adk_text_generator
+from app.adapters.adk_text_generator import DEFAULT_INSTRUCTION, AdkTextGenerator, load_instruction
+from app.config import AppConfig
 
 
 def test_instruction_comes_from_the_prompt_file(tmp_path, monkeypatch) -> None:

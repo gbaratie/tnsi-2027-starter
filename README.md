@@ -1,4 +1,4 @@
-# 🎓 Fil Rouge TNSI — Dauphine 2027 (Starter Kit)
+# 🎓 Mon projet TNSI — Dauphine 2027 (Starter Kit)
 
 Socle applicatif du projet **Transition Numérique des Systèmes d'Information (TNSI)** — Master 2 MIAGE Apprentissage, Université Paris Dauphine–PSL.
 
@@ -39,7 +39,7 @@ Autres méthodes d'installation : [docs.astral.sh/uv](https://docs.astral.sh/uv/
 
 ```bash
 uv sync --group dev                 # installe Python 3.12 et les dépendances
-uv run streamlit run app.py         # lance l'application
+uv run streamlit run main.py         # lance l'application
 uv run pytest                       # lance les tests
 uv run ruff check .                 # vérifie la qualité du code
 ```
@@ -61,9 +61,9 @@ uv sync --extra all --group dev                                   # S5 et suivan
 
 ## Google ADK : une progression S1 → S3
 
-- **S1** : lancer Streamlit avec `FILROUGE_LLM_PROVIDER=fake`. ADK utilise un modèle local déterministe, sans réseau ni fichier de session persistant.
+- **S1** : lancer Streamlit avec `APP_LLM_PROVIDER=fake`. ADK utilise un modèle local déterministe, sans réseau ni fichier de session persistant.
 - **S2** : copier `.env.example` vers `.env`, choisir `cohere` avec `COHERE_API_KEY` ou `gemini` avec `GOOGLE_API_KEY`, puis redémarrer Streamlit. Le RAG utilise le même port de génération ADK ; on ne détaille pas encore le framework.
-- **S3** : ajouter deux tools et un MCP en lecture seule, puis expliquer `Agent`, `Runner`, `Session`, `Event` et les budgets d’exécution.
+- **S3** : donner à l’agent le RAG en tool, le MCP data.gouv filtré et une skill, puis expliquer `Agent`, `Runner`, `Session`, `Event` et les deux fins (`completed`, `failed`).
 
 Pour observer le même agent dans l’interface de développement ADK, depuis la racine du starter :
 
@@ -76,19 +76,19 @@ Choisir **adk_agent**, créer une session et envoyer une question. Les deux inte
 La clé et le modèle se configurent dans `.env` :
 
 ```dotenv
-FILROUGE_LLM_PROVIDER=cohere
+APP_LLM_PROVIDER=cohere
 COHERE_MODEL=command-a-03-2025
 # COHERE_API_KEY=... à renseigner uniquement dans votre .env local
 ```
 
-Ou choisir `FILROUGE_LLM_PROVIDER=gemini`, `GEMINI_MODEL=gemini-2.5-flash` et renseigner `GOOGLE_API_KEY`. Ollama reste un secours facultatif (`ollama`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`). Les comptes, quotas et capacités de tool calling sont à vérifier avant la séance. Une clé manquante ou une panne affiche une erreur ; aucun repli automatique en simulation.
+Ou choisir `APP_LLM_PROVIDER=gemini`, `GEMINI_MODEL=gemini-2.5-flash` et renseigner `GOOGLE_API_KEY`. Ollama reste un secours facultatif (`ollama`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`). Les comptes, quotas et capacités de tool calling sont à vérifier avant la séance. Une clé manquante ou une panne affiche une erreur ; aucun repli automatique en simulation.
 
 ADK 2.14.0 est fixé dans `pyproject.toml` ; `uv.lock` fixe les dépendances transitives, dont LiteLLM pour Cohere/Ollama. L’installation est plus volumineuse que le socle Streamlit seul. Aucun SDK Chroma ou Neo4j n’est nécessaire au démarrage S1.
 
 ## 🎯 Mission Séance 1 : personnaliser votre vitrine
 
 1. Ouvrez la page **🚀 Projet** dans le menu latéral.
-2. Éditez `src/filrouge/entrypoints/pages/1_projet.py` dans votre éditeur :
+2. Éditez `src/app/entrypoints/pages/1_projet.py` dans votre éditeur :
    - **l'équipe projet** (noms et rôles) ;
    - **le problème métier** et les **utilisateurs cibles** ;
    - **les KPIs** (`st.metric`) ;
@@ -112,7 +112,7 @@ Le dossier [`skills/`](skills/README.md) accueillera progressivement les aides o
 Le projet applique l'**architecture hexagonale** :
 
 ```text
-src/filrouge/
+src/app/
 ├── domain/            # 🧠 Règles métier pures (aucune technologie)
 │   ├── chat.py        # ChatReply
 │   └── exceptions.py  # ValidationError, StorageError
@@ -128,11 +128,13 @@ src/filrouge/
 │   └── sqlite_connection.py     # Connexion SQLite (prête pour les lots suivants, sans table)
 │
 ├── bootstrap.py       # Assemble use cases et adaptateurs
-├── config.py          # Configuration (FILROUGE_DATA_DIR)
+├── config.py          # Configuration (APP_DATA_DIR)
 │
 └── entrypoints/       # 🖥️ Interface utilisateur
     ├── streamlit_app.py   # Navigation multipage
-    └── pages/             # 1_projet, 2_guide_streamlit, 3_chat, 4_deroule
+    ├── use_case.py        # ★ À adapter : questions suggérées de votre domaine
+    ├── ingest.py          # S2 : `uv run ingest` reconstruit l'index
+    └── pages/             # 1_projet, 2_guide_streamlit, 3_chat, 4_deroule, 5_corpus (S2)
 ```
 
 ---
@@ -152,6 +154,6 @@ Ne versionnez jamais `.env` ni `data/` (déjà exclus par `.gitignore`). Pour un
 ## 💡 Résolution des problèmes fréquents
 
 * **`uv: command not found` après installation** : fermez et rouvrez le terminal ; sous Windows, vérifiez que `uv` est dans le `PATH`.
-* **Le port 8501 est occupé** : `uv run streamlit run app.py --server.port 8502`.
+* **Le port 8501 est occupé** : `uv run streamlit run main.py --server.port 8502`.
 * **Mauvaise version de Python** : ne l'installez pas à la main, `uv sync` s'en occupe. Pour la forcer : `uv python install 3.12`.
 * **Réinitialiser les données locales** : supprimez le dossier `data/` s'il existe (il n'est pas créé en séance 1).

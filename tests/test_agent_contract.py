@@ -2,9 +2,9 @@
 
 import pytest
 
-from filrouge.application.use_cases.run_agent import RunAgent
-from filrouge.domain.agent import AgentResult, AgentStatus, AgentStep
-from filrouge.domain.exceptions import ValidationError
+from app.application.use_cases.run_agent import RunAgent
+from app.domain.agent import AgentResult, AgentStatus, AgentStep
+from app.domain.exceptions import ValidationError
 
 
 class RecordingRunner:

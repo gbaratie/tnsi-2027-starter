@@ -1,4 +1,4 @@
-"""Suite de tests du socle applicatif Fil Rouge."""
+"""Suite de tests du socle applicatif."""
 
 import sys
 from pathlib import Path

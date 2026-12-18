@@ -61,7 +61,7 @@ Un autre membre clone dans un nouveau dossier. Il suit uniquement votre README :
 
 Ne transférer ni `.venv`, ni fichier secret, ni index ou graphe caché du premier poste. Le mode fake permet de vérifier le démarrage sans clé. Une capacité exigeant un service indisponible affiche une limite explicite ; elle ne bascule pas silencieusement en simulation.
 
-Faire noter le premier blocage rencontré puis corriger la procédure à cet endroit. Rejouer les tests et `uv run streamlit run app.py`. L’installation n’est validée que lorsqu’un autre membre arrive au parcours annoncé sans aide orale supplémentaire.
+Faire noter le premier blocage rencontré puis corriger la procédure à cet endroit. Rejouer les tests et `uv run streamlit run main.py`. L’installation n’est validée que lorsqu’un autre membre arrive au parcours annoncé sans aide orale supplémentaire.
 
 ### 4. Contrôler puis répéter
 

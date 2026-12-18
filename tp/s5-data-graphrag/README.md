@@ -16,7 +16,7 @@
 - Écrire `GraphSearchPort` et l’adaptateur Neo4j : deux requêtes paramétrées, 1–2 sauts, 20 chemins au plus.
 - Ajouter le tool `find_connections` à l’agent et le montrer dans une trace.
 
-Le fichier [`../fixtures/music-library/assertions.json`](../fixtures/music-library/assertions.json) est un jeu de secours. Il reste la source reconstructible ; Neo4j n'est qu'une projection. Sans accès à Neo4j, `FILROUGE_GRAPH_STORE=memory` (valeur par défaut) suffit pour toutes les étapes sauf l’exploration dans Neo4j Browser.
+Le fichier [`../fixtures/music-library/assertions.json`](../fixtures/music-library/assertions.json) est un jeu de secours. Il reste la source reconstructible ; Neo4j n'est qu'une projection. Sans accès à Neo4j, `APP_GRAPH_STORE=memory` (valeur par défaut) suffit pour toutes les étapes sauf l’exploration dans Neo4j Browser.
 
 **Bonus** : le GraphRAG complet (documents + chemins) et la comparaison RAG / graphe sur quatre questions (sens, lien, hybride, hors corpus), décrits en fin de section.
 
@@ -55,8 +55,8 @@ Pour votre sujet : remplacer `LABELS` du chargeur par les collections de vos don
 Préparer Neo4j/Aura, installer `uv sync --extra all --group dev` et renseigner `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` dans `.env`. Puis :
 
 ```bash
-uv run python -m filrouge.adapters.neo4j_graph_loader
-uv run python -m filrouge.adapters.neo4j_graph_loader   # seconde fois : mêmes comptes
+uv run python -m app.adapters.neo4j_graph_loader
+uv run python -m app.adapters.neo4j_graph_loader   # seconde fois : mêmes comptes
 ```
 
 Avec le jeu de secours, on attend **12 nœuds** (3 artistes, 3 albums, 6 morceaux) **et 6 relations** (comptes calculés depuis les données ; le chargeur est testé avec un faux driver). Le chargeur lit d’abord `data/sources/assertions.json`, sinon le jeu de secours.
@@ -67,10 +67,10 @@ Avec le jeu de secours, on attend **12 nœuds** (3 artistes, 3 albums, 6 morceau
 Les nœuds viennent des données du domaine (``library.json``) ; les relations
 viennent des assertions sourcées. Usage, depuis la racine du dépôt :
 
-    uv run python -m filrouge.adapters.neo4j_graph_loader
+    uv run python -m app.adapters.neo4j_graph_loader
 
 Variables lues dans ``.env`` : NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD,
-FILROUGE_MUSIC_LIBRARY et FILROUGE_ASSERTIONS (facultatives).
+APP_MUSIC_LIBRARY et APP_ASSERTIONS (facultatives).
 """
 
 import json
@@ -78,8 +78,8 @@ import os
 from dataclasses import asdict
 from pathlib import Path
 
-from filrouge.domain.exceptions import ValidationError
-from filrouge.domain.knowledge_graph import GraphEntity, GraphRelation
+from app.domain.exceptions import ValidationError
+from app.domain.knowledge_graph import GraphEntity, GraphRelation
 
 # Une collection de library.json = un type du domaine = une étiquette du graphe.
 LABELS = {"artists": "Artist", "albums": "Album", "tracks": "Track"}
@@ -135,10 +135,10 @@ def rebuild_graph(driver, entities: list[GraphEntity], relations: list[GraphRela
 
 
 def default_paths() -> tuple[Path, Path]:
-    library = Path(os.environ.get("FILROUGE_MUSIC_LIBRARY", "tp/fixtures/music-library/library.json"))
+    library = Path(os.environ.get("APP_MUSIC_LIBRARY", "tp/fixtures/music-library/library.json"))
     mine = Path("data/sources/assertions.json")
     fallback = Path("tp/fixtures/music-library/assertions.json")
-    return library, Path(os.environ.get("FILROUGE_ASSERTIONS", mine if mine.exists() else fallback))
+    return library, Path(os.environ.get("APP_ASSERTIONS", mine if mine.exists() else fallback))
 
 
 if __name__ == "__main__":
@@ -189,7 +189,7 @@ Copier le jeu de secours dans `data/sources/`, puis ajouter une relation. Le suj
 
 Recharger : 7 relations. Remplacer ensuite l’objet par `track-inventee` et recharger : le chargeur refuse avec « Entité inconnue du domaine », avant tout import. Le graphe ne peut pas contenir ce que le domaine ignore.
 
-#### Étape 3 — Le port et l’adaptateur Neo4j (`src/filrouge/application/ports/graph_search.py`, `src/filrouge/adapters/neo4j_graph_search.py`)
+#### Étape 3 — Le port et l’adaptateur Neo4j (`src/app/application/ports/graph_search.py`, `src/app/adapters/neo4j_graph_search.py`)
 
 Deux requêtes écrites à l’avance (un et deux sauts), paramétrées, bornées à vingt chemins. Les relations se parcourent dans les deux sens, comme dans le graphe en mémoire fourni. Le driver est créé par le bootstrap et injecté.
 
@@ -198,7 +198,7 @@ Deux requêtes écrites à l’avance (un et deux sauts), paramétrées, bornée
 
 from typing import Protocol
 
-from filrouge.domain.knowledge_graph import GraphPath
+from app.domain.knowledge_graph import GraphPath
 
 
 class GraphSearchPort(Protocol):
@@ -212,8 +212,8 @@ class GraphSearchPort(Protocol):
 
 from typing import ClassVar
 
-from filrouge.domain.exceptions import StorageError
-from filrouge.domain.knowledge_graph import GraphPath
+from app.domain.exceptions import StorageError
+from app.domain.knowledge_graph import GraphPath
 
 
 class Neo4jGraphSearch:
@@ -263,9 +263,9 @@ Tests sans serveur, avec un faux driver :
 
 import pytest
 
-from filrouge.adapters.neo4j_graph_search import Neo4jGraphSearch
-from filrouge.domain.exceptions import StorageError, ValidationError
-from filrouge.domain.knowledge_graph import GraphPath
+from app.adapters.neo4j_graph_search import Neo4jGraphSearch
+from app.domain.exceptions import StorageError, ValidationError
+from app.domain.knowledge_graph import GraphPath
 
 
 class FakeDriver:
@@ -311,9 +311,9 @@ def test_driver_failure_becomes_storage_error() -> None:
         Neo4jGraphSearch(FakeDriver(error=RuntimeError("down"))).find_paths("x", max_hops=1, limit=1)
 ```
 
-`FILROUGE_GRAPH_STORE=neo4j` ou `memory` choisit l’adaptateur au bootstrap (étape 4).
+`APP_GRAPH_STORE=neo4j` ou `memory` choisit l’adaptateur au bootstrap (étape 4).
 
-#### Étape 4 — Donner le graphe à l’agent (`src/filrouge/adapters/graph_tools.py`, `src/filrouge/bootstrap.py`)
+#### Étape 4 — Donner le graphe à l’agent (`src/app/adapters/graph_tools.py`, `src/app/bootstrap.py`)
 
 Le tool traduit un nom en identifiant du domaine, puis demande des chemins au port. Un nom inconnu est refusé : l’agent ne peut pas inventer d’entité.
 
@@ -322,8 +322,8 @@ Le tool traduit un nom en identifiant du domaine, puis demande des chemins au po
 
 from typing import Any
 
-from filrouge.application.ports.graph_search import GraphSearchPort
-from filrouge.domain.knowledge_graph import GraphEntity
+from app.application.ports.graph_search import GraphSearchPort
+from app.domain.knowledge_graph import GraphEntity
 
 
 class FindConnectionsTool:
@@ -359,11 +359,11 @@ def as_agent_function(tool: FindConnectionsTool):
     return find_connections
 ```
 
-Dans le bootstrap, choisir l’adaptateur du graphe puis donner le tool à l’agent du S3. Le runner ADK accepte des fonctions supplémentaires (`extra_functions`) et les valide dans `before_tool` comme les autres tools.
+Dans le bootstrap, choisir l’adaptateur du graphe puis donner le tool à l’agent du S3. Le graphe devient une entrée de plus dans `build_agent_tools`, à côté du corpus, de data.gouv et de la skill.
 
 ```python
 def build_graph_search(kind: str | None = None) -> GraphSearchPort:
-    """Même principe que FILROUGE_VECTOR_STORE : une variable choisit l'adaptateur."""
+    """Même principe que APP_VECTOR_STORE : une variable choisit l'adaptateur."""
     kind = (kind or AppConfig.GRAPH_STORE).strip().lower()
     if kind == "memory":
         library_path, assertions_path = default_paths()
@@ -373,22 +373,27 @@ def build_graph_search(kind: str | None = None) -> GraphSearchPort:
 
         auth = (os.environ.get("NEO4J_USERNAME", ""), os.environ.get("NEO4J_PASSWORD", ""))
         return Neo4jGraphSearch(GraphDatabase.driver(os.environ.get("NEO4J_URI", ""), auth=auth))
-    raise ConfigurationError(f"FILROUGE_GRAPH_STORE inconnu : {kind!r} (memory ou neo4j).")
+    raise ConfigurationError(f"APP_GRAPH_STORE inconnu : {kind!r} (memory ou neo4j).")
 
 
-def create_agent(model=None) -> RunAgent:
-    """Assemble l'agent : ADK derrière AgentRunnerPort, plus le tool du graphe (S5).
+def build_agent_tools(datagouv_url: str | None = None) -> list:
+    """Les capacités de l'agent : corpus (RAG as a tool), data.gouv (MCP), méthode (skill) et graphe (S5)."""
+    from app.adapters.agent_tools import (
+        create_corpus_tool,
+        create_datagouv_toolset,
+        create_skill_toolset,
+    )
 
-    ``model`` permet d'injecter un modèle ADK simulé (tests, scénarios fake).
-    L'import est local : l'extra ``agent`` (MCP) n'est requis que pour l'agent.
-    """
-    from filrouge.adapters.adk_agent_runner import AdkAgentRunner
-
-    graph_tool = FindConnectionsTool(build_graph_search(), load_entities(MUSIC_LIBRARY))
-    runner = AdkAgentRunner(MUSIC_LIBRARY, model=model,
-                            extra_functions=(as_agent_function(graph_tool),))
-    return RunAgent(runner)
+    return [
+        create_corpus_tool(SearchCorpus(build_embedding(), build_vector_store())),
+        create_datagouv_toolset(datagouv_url or AppConfig.DATAGOUV_MCP_URL),
+        create_skill_toolset(),
+        # S5 : le graphe devient un tool de plus.
+        as_agent_function(FindConnectionsTool(build_graph_search(), load_entities(MUSIC_LIBRARY))),
+    ]
 ```
+
+`build_research_agent` et `create_agent` restent ceux du S3 : ils lisent `build_agent_tools`, donc la page Agent et ADK Web voient le nouveau tool sans autre changement.
 
 Sur la page Agent, en profil fake, le scénario « Graphe » rejoue une décision : l’agent appelle `find_connections`, et la trace affiche les chemins et leurs sources. Test de bout en bout avec un modèle simulé :
 
@@ -398,16 +403,13 @@ Sur la page Agent, en profil fake, le scénario « Graphe » rejoue une décisio
 from pathlib import Path
 
 import pytest
-from google.adk.models.base_llm import BaseLlm
-from google.adk.models.llm_response import LlmResponse
-from google.genai import types
-from pydantic import PrivateAttr
 
-from filrouge.adapters.adk_agent_runner import AdkAgentRunner
-from filrouge.adapters.graph_tools import FindConnectionsTool, as_agent_function
-from filrouge.adapters.in_memory_graph_search import InMemoryGraphSearch
-from filrouge.domain.agent import AgentStatus
-from filrouge.domain.knowledge_graph import GraphEntity, GraphRelation
+from app.adapters.adk_agent_runner import AdkAgentRunner, create_research_agent
+from app.adapters.graph_tools import FindConnectionsTool, as_agent_function
+from app.adapters.in_memory_graph_search import InMemoryGraphSearch
+from app.adapters.scenario_model import ScenarioModel
+from app.domain.agent import AgentStatus
+from app.domain.knowledge_graph import GraphEntity, GraphRelation
 
 ENTITIES = [GraphEntity("artist-amina-sol", "Artist", "Amina Sol"),
             GraphEntity("track-blue-transit", "Track", "Blue Transit"),
@@ -415,18 +417,6 @@ ENTITIES = [GraphEntity("artist-amina-sol", "Artist", "Amina Sol"),
 RELATIONS = [GraphRelation("artist-amina-sol", "PERFORMED_ON", "track-blue-transit", "neon-harbor.md", "…"),
              GraphRelation("album-signals-at-dawn", "CONTAINS", "track-blue-transit", "library.json", "…")]
 LIBRARY = Path(__file__).resolve().parents[1] / "tp/fixtures/music-library/library.json"
-
-
-class ScenarioModel(BaseLlm):
-    model: str = "simulation-s5"
-    actions: list[dict]
-    _index: int = PrivateAttr(default=0)
-
-    async def generate_content_async(self, llm_request, stream=False):
-        action = self.actions[min(self._index, len(self.actions) - 1)]
-        self._index += 1
-        part = types.Part(function_call=types.FunctionCall(**action)) if "name" in action else types.Part(**action)
-        yield LlmResponse(content=types.Content(role="model", parts=[part]))
 
 
 def tool() -> FindConnectionsTool:
@@ -447,9 +437,9 @@ def test_tool_refuses_an_unknown_name() -> None:
 
 @pytest.mark.skipif(not LIBRARY.exists(), reason="bibliothèque de secours absente")
 def test_agent_calls_the_graph_tool() -> None:
-    model = ScenarioModel(actions=[{"name": "find_connections", "args": {"entity": "Amina Sol"}},
-                                   {"text": "Amina Sol joue sur Blue Transit."}])
-    runner = AdkAgentRunner(LIBRARY, model=model, extra_functions=(as_agent_function(tool()),))
+    model = ScenarioModel(turns=[[{"name": "find_connections", "args": {"entity": "Amina Sol"}}],
+                                 [{"text": "Amina Sol joue sur Blue Transit."}]])
+    runner = AdkAgentRunner(create_research_agent(model, [as_agent_function(tool())]))
 
     result = runner.execute("Avec quoi Amina Sol est-elle liée ?")
 
@@ -457,7 +447,7 @@ def test_agent_calls_the_graph_tool() -> None:
     assert [step.tool_name for step in result.steps] == ["find_connections"]
 ```
 
-Variante : exposer `find_paths` par MCP, comme `search_library` en S3, ou derrière une API simulée construite avec le gabarit du S4.
+Variante : exposer `find_paths` par MCP, comme le faux serveur data.gouv du S3, ou derrière une API simulée construite avec le gabarit du S4.
 
 #### Bonus — GraphRAG et comparaison
 
@@ -466,15 +456,15 @@ Le GraphRAG compose le RAG du S2 et le graphe : documents d’abord, chemins ens
 ```python
 """Pipeline GraphRAG borné avec fallback RAG explicite."""
 
-from filrouge.application.ports.embedding import EmbeddingPort
-from filrouge.application.ports.entity_resolver import EntityResolverPort
-from filrouge.application.ports.graph_search import GraphSearchPort
-from filrouge.application.ports.text_generator import TextGeneratorPort
-from filrouge.application.ports.vector_store import VectorStorePort
-from filrouge.application.use_cases.ask_with_rag import AskWithRag
-from filrouge.domain.exceptions import ValidationError
-from filrouge.domain.graphrag import GraphRagReply
-from filrouge.domain.retrieval import RagSource
+from app.application.ports.embedding import EmbeddingPort
+from app.application.ports.entity_resolver import EntityResolverPort
+from app.application.ports.graph_search import GraphSearchPort
+from app.application.ports.text_generator import TextGeneratorPort
+from app.application.ports.vector_store import VectorStorePort
+from app.application.use_cases.ask_with_rag import AskWithRag
+from app.domain.exceptions import ValidationError
+from app.domain.graphrag import GraphRagReply
+from app.domain.retrieval import RagSource
 
 
 class AskWithGraphRag:

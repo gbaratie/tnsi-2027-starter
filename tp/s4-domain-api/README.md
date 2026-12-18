@@ -67,7 +67,7 @@ Le code ci-dessous est celui du secours musical : vos noms, vos règles et vos t
 | Ambiance | étiquette d’écoute        | non vide, en minuscules       | valeur simple |
 ```
 
-#### Étapes 2 et 3 — Value Object et entités (`src/filrouge/domain/music.py`)
+#### Étapes 2 et 3 — Value Object et entités (`src/app/domain/music.py`)
 
 Des `dataclass(frozen=True)` qui valident à la construction et lèvent la `ValidationError` du domaine. `Track` référence ses artistes et son album par leurs identifiants : en S5, ces références deviennent les relations du graphe.
 
@@ -76,7 +76,7 @@ Des `dataclass(frozen=True)` qui valident à la construction et lèvent la `Vali
 
 from dataclasses import dataclass
 
-from filrouge.domain.exceptions import ValidationError
+from app.domain.exceptions import ValidationError
 
 
 @dataclass(frozen=True)
@@ -148,8 +148,8 @@ class Playlist:
 
 import pytest
 
-from filrouge.domain.exceptions import ValidationError
-from filrouge.domain.music import Album, Playlist, Rating, Track
+from app.domain.exceptions import ValidationError
+from app.domain.music import Album, Playlist, Rating, Track
 
 
 def test_rating_accepts_bounds() -> None:
@@ -180,7 +180,7 @@ def test_album_year_is_plausible() -> None:
 
 `uv run pytest -k domain` : si un test exige Streamlit, FastAPI ou une base, la dépendance est au mauvais endroit.
 
-#### Étape 5 — Le port et son fake (`src/filrouge/application/ports/music_catalog.py`, `src/filrouge/adapters/in_memory_music_catalog.py`)
+#### Étape 5 — Le port et son fake (`src/app/application/ports/music_catalog.py`, `src/app/adapters/in_memory_music_catalog.py`)
 
 Le port exprime une capacité (`list_tracks`), jamais un produit. Le fake en mémoire le réalise.
 
@@ -189,7 +189,7 @@ Le port exprime une capacité (`list_tracks`), jamais un produit. Le fake en mé
 
 from typing import Protocol
 
-from filrouge.domain.music import Track
+from app.domain.music import Track
 
 
 class MusicCatalogPort(Protocol):
@@ -201,7 +201,7 @@ class MusicCatalogPort(Protocol):
 ```python
 """Adaptateur en mémoire du catalogue musical."""
 
-from filrouge.domain.music import Track
+from app.domain.music import Track
 
 
 class InMemoryMusicCatalog:
@@ -212,14 +212,14 @@ class InMemoryMusicCatalog:
         return list(self._tracks)
 ```
 
-#### Étape 6 — L’action métier (`src/filrouge/application/use_cases/search_tracks.py`)
+#### Étape 6 — L’action métier (`src/app/application/use_cases/search_tracks.py`)
 
 ```python
 """Use case de recherche dans la musicothèque."""
 
-from filrouge.application.ports.music_catalog import MusicCatalogPort
-from filrouge.domain.exceptions import ValidationError
-from filrouge.domain.music import Track
+from app.application.ports.music_catalog import MusicCatalogPort
+from app.domain.exceptions import ValidationError
+from app.domain.music import Track
 
 
 class SearchTracks:
@@ -250,10 +250,10 @@ Le use case retourne des objets métier ; il ne connaît pas les codes HTTP. Bra
 
 import pytest
 
-from filrouge.adapters.in_memory_music_catalog import InMemoryMusicCatalog
-from filrouge.application.use_cases.search_tracks import SearchTracks
-from filrouge.domain.exceptions import ValidationError
-from filrouge.domain.music import Track
+from app.adapters.in_memory_music_catalog import InMemoryMusicCatalog
+from app.application.use_cases.search_tracks import SearchTracks
+from app.domain.exceptions import ValidationError
+from app.domain.music import Track
 
 CATALOG = InMemoryMusicCatalog([
     Track("track-blue-transit", "Blue Transit", ("artist-neon-harbor",),
@@ -276,7 +276,7 @@ def test_rejects_empty_mood() -> None:
         SearchTracks(CATALOG).execute("  ")
 ```
 
-#### Étape 8 — La route HTTP (`src/filrouge/entrypoints/api.py`)
+#### Étape 8 — La route HTTP (`src/app/entrypoints/api.py`)
 
 Installer l’extra `api` en conservant les extras déjà utiles. Les DTO Pydantic restent dans l’entrée ; la route lit les paramètres, appelle `execute` une fois, convertit chaque objet et traduit l’erreur métier en 422.
 
@@ -286,9 +286,9 @@ Installer l’extra `api` en conservant les extras déjà utiles. Les DTO Pydant
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
-from filrouge.application.use_cases.search_tracks import SearchTracks
-from filrouge.domain.exceptions import ValidationError
-from filrouge.domain.music import Track
+from app.application.use_cases.search_tracks import SearchTracks
+from app.domain.exceptions import ValidationError
+from app.domain.music import Track
 
 
 class TrackResponse(BaseModel):
@@ -324,17 +324,17 @@ def create_api(search_tracks: SearchTracks) -> FastAPI:
     return app
 ```
 
-#### Étape 9 — Lancer et tester l’API (`src/filrouge/music_api_demo.py`, `tests/test_music_api.py`)
+#### Étape 9 — Lancer et tester l’API (`src/app/music_api_demo.py`, `tests/test_music_api.py`)
 
 `music_api_demo.py` est la racine d’assemblage de l’API : le seul fichier qui connaît à la fois le catalogue, le use case et FastAPI.
 
 ```python
 """Assemblage local de l'API de démonstration « Ma Musicothèque »."""
 
-from filrouge.adapters.in_memory_music_catalog import InMemoryMusicCatalog
-from filrouge.application.use_cases.search_tracks import SearchTracks
-from filrouge.domain.music import Track
-from filrouge.entrypoints.api import create_api
+from app.adapters.in_memory_music_catalog import InMemoryMusicCatalog
+from app.application.use_cases.search_tracks import SearchTracks
+from app.domain.music import Track
+from app.entrypoints.api import create_api
 
 
 def build_demo_api():
@@ -374,10 +374,10 @@ import asyncio
 
 from httpx import ASGITransport, AsyncClient
 
-from filrouge.adapters.in_memory_music_catalog import InMemoryMusicCatalog
-from filrouge.application.use_cases.search_tracks import SearchTracks
-from filrouge.domain.music import Track
-from filrouge.entrypoints.api import create_api
+from app.adapters.in_memory_music_catalog import InMemoryMusicCatalog
+from app.application.use_cases.search_tracks import SearchTracks
+from app.domain.music import Track
+from app.entrypoints.api import create_api
 
 
 def test_api_exposes_same_search_use_case() -> None:
@@ -413,7 +413,7 @@ def test_api_translates_invalid_input_to_422() -> None:
     assert response.status_code == 422
 ```
 
-Lancer pour de vrai : `uv run uvicorn filrouge.music_api_demo:app --reload`, puis ouvrir `http://127.0.0.1:8000/docs`. Si l’UI et l’API divergent, comparer d’abord les conversions d’entrée et la composition du use case : les filtres métier ne doivent pas être recopiés dans les routes.
+Lancer pour de vrai : `uv run uvicorn app.music_api_demo:app --reload`, puis ouvrir `http://127.0.0.1:8000/docs`. Si l’UI et l’API divergent, comparer d’abord les conversions d’entrée et la composition du use case : les filtres métier ne doivent pas être recopiés dans les routes.
 
 #### Étape 10 — Garder le gabarit de service simulé (`tp/s4-domain-api/mock_api/`, fourni)
 

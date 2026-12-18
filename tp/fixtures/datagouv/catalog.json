@@ -1,0 +1,64 @@
+{
+  "_source": "Extrait public du catalogue data.gouv.fr (métadonnées seulement), relevé le 18 décembre 2026 pour le faux serveur MCP du TP S3.",
+  "datasets": [
+    {
+      "id": "5fc7b23a3cff318e666994e0",
+      "title": "Pratiques d’écoute de musique en ligne - 2020",
+      "organization": "Arcom - Autorité de Régulation de la Communication Audiovisuelle et Numérique",
+      "tags": ["consommation", "culture", "hadopi", "internet", "musique", "streaming"],
+      "last_update": "2021-06-15",
+      "license": "fr-lo",
+      "url": "https://www.data.gouv.fr/datasets/pratiques-decoute-de-musique-en-ligne-2020",
+      "resources": [
+        {"id": "85d1feb0-76cc-4e84-96f4-169971db952e", "title": "hadopi-2020-musique-data.ods", "format": "ods"},
+        {"id": "75d359e9-e950-482a-9559-cfa96e3e94a7", "title": "hadopi-2020-musique-codebook-modifie.ods", "format": "ods"}
+      ]
+    },
+    {
+      "id": "67f7424b137aad8bcb9ac731",
+      "title": "Données du système de déclaration de billetterie du spectacle vivant Sibil",
+      "organization": "Ministère de la Culture",
+      "tags": ["culture", "billetterie", "spectacle", "vivant"],
+      "last_update": "2026-12-17",
+      "license": "lov2",
+      "url": "https://www.data.gouv.fr/datasets/donnees-du-systeme-de-declaration-de-billetterie-du-spectacle-vivant-sibil",
+      "resources": [
+        {"id": "sibil-csv", "title": "sibil-systeme-d-information-billetterie.csv", "format": "csv"}
+      ]
+    },
+    {
+      "id": "62cf95993d99f22480f49334",
+      "title": "Liste des festivals en France",
+      "organization": "Ministère de la Culture",
+      "tags": ["culture", "festival", "festivals", "musique", "concerts"],
+      "last_update": "2026-12-13",
+      "license": "lov2",
+      "url": "https://www.data.gouv.fr/datasets/liste-des-festivals-en-france",
+      "resources": [
+        {"id": "festivals-gpkg", "title": "Test-festivals-france.gpkg", "format": "gpkg"},
+        {"id": "festivals-wfs", "title": "Service WFS", "format": "wfs"}
+      ]
+    },
+    {
+      "id": "5fc9b4729dbf684fecb13bae",
+      "title": "Licences et demandes de licences d'entrepreneurs de spectacles vivants",
+      "organization": "Ministère de la Culture",
+      "tags": ["culture", "entrepreneur", "licences", "producteur", "spectacle", "vivant"],
+      "last_update": "2026-12-17",
+      "license": "lov2",
+      "url": "https://www.data.gouv.fr/datasets/licences-et-demandes-de-licences-dentrepreneurs-de-spectacles-vivants",
+      "resources": [
+        {"id": "licences-csv", "title": "declarations-des-entrepreneurs-de-spectacles-vivants.csv", "format": "csv"}
+      ]
+    }
+  ],
+  "dataservices": [
+    {
+      "id": "demo-api-culture",
+      "title": "API des données culturelles (exemple du faux serveur)",
+      "organization": "Exemple",
+      "tags": ["culture", "musique"],
+      "url": "https://www.data.gouv.fr/dataservices/"
+    }
+  ]
+}

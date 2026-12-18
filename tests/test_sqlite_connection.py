@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from filrouge.adapters.sqlite_connection import open_connection
-from filrouge.domain.exceptions import StorageError
+from app.adapters.sqlite_connection import open_connection
+from app.domain.exceptions import StorageError
 
 
 class TestOpenConnection(unittest.TestCase):

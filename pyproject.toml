@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "filrouge"
+name = "app"
 version = "0.1.0"
-description = "Starter applicatif du projet Fil Rouge - TNSI Dauphine 2027"
+description = "Starter applicatif de mon projet - TNSI Dauphine 2027"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
@@ -14,6 +14,10 @@ dependencies = [
     "google-adk==2.14.0",
     "litellm>=1.84,<1.106.3",
 ]
+
+[project.scripts]
+# TP S2 : reconstruit l'index vectoriel à partir de data/sources/
+ingest = "app.entrypoints.ingest:main"
 
 [project.optional-dependencies]
 rag = ["chromadb>=1.0.0"]
@@ -36,7 +40,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/filrouge"]
+packages = ["src/app"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -47,4 +51,4 @@ line-length = 120
 src = ["src", "tests"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["filrouge"]
+known-first-party = ["app"]

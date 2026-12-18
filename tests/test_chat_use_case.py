@@ -8,9 +8,9 @@ SRC_PATH = Path(__file__).resolve().parent.parent / "src"
 if str(SRC_PATH) not in sys.path:
     sys.path.insert(0, str(SRC_PATH))
 
-from filrouge.adapters.fake_text_generator import FakeTextGenerator
-from filrouge.application.use_cases.chat_with_simulation import ChatWithSimulation
-from filrouge.domain.exceptions import ValidationError
+from app.adapters.fake_text_generator import FakeTextGenerator
+from app.application.use_cases.chat_with_simulation import ChatWithSimulation
+from app.domain.exceptions import ValidationError
 
 
 class TestChatUseCase(unittest.TestCase):
