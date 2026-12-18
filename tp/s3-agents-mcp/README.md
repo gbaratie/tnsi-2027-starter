@@ -49,7 +49,7 @@ Le serveur MCP de data.gouv est public, en lecture seule et sans clé : rien à 
 3. Brancher le MCP data.gouv **filtré** aux tools de recherche du catalogue.
 4. Charger la skill et compléter l’instruction `assistant.md`.
 5. Assembler au bootstrap, afficher la page Agent, observer `load_skill` puis l’appel MCP dans ADK Web.
-6. Poser la question sur **votre** sujet et noter les jeux de données candidats : ils serviront en S4–S5.
+6. Poser la question sur **votre** sujet et lire le verdict de l’agent, avec ses limites.
 
 ## Preuves de réussite
 
