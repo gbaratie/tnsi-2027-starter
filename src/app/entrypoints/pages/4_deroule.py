@@ -25,7 +25,7 @@ sessions = [
         "S3",
         "Agents, tools et MCP",
         (
-            "REX L'Oréal, stratégies IA en entreprise, agents, tools, boucle bornée et MCP ; "
+            "REX L'Oréal (dont la stratégie IA de l'entreprise), agents, tools, boucle bornée, MCP et skill ; "
             "aucune capsule d'architecture appliquée"
         ),
         False,
@@ -34,7 +34,7 @@ sessions = [
         "S4",
         "IoT, architecture hexagonale, domaine métier et API",
         (
-            "IoT et interconnexion ; théorie hexagonale ; construction du domaine métier avec C2, puis TP API C6 ; "
+            "IoT et interconnexion, page « Et si… ? » ; théorie hexagonale ; construction du domaine métier avec C2, puis TP API C6 ; "
             "aucun TP base de données graphe"
         ),
         False,
@@ -45,7 +45,7 @@ sessions = [
         "Cours Data Management, REX Data Viz, TP Data Graph et GraphRAG ; aucun TP d'architecture",
         False,
     ),
-    ("S6", "Blockchain, cloud et amélioration libre", "Blockchain et exercice « imaginer », cloud et déploiement, amélioration du projet choisie par le groupe ; capsule C5 (adaptateur de modèles)", False),
+    ("S6", "Blockchain, cloud et amélioration libre", "Blockchain et page « Et si… ? », cloud et déploiement, amélioration du projet choisie par le groupe ; capsule C5 (adaptateur de modèles)", False),
     ("S7", "Quantique, RSE, intégration et finalisation", "Flash Quantique & RSE, scénario complet, démarrage reproductible, finalisation du projet ; capsule C7 (refactoring DRY)", False),
     ("S8", "Soutenance finale", "QCM Bilan, démonstration live du parcours complet, audit d'architecture (hexagone, SOLID, Clean Code) et questions individuelles", False),
 ]

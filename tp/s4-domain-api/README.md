@@ -27,6 +27,10 @@ Dans l'exemple de correction « Ma Musicothèque », le domaine contient notamme
 - les erreurs de validation deviennent des réponses HTTP explicites ;
 - les tests du domaine et de l'API fonctionnent sans réseau.
 
+## Exercice « imaginer » IoT (10 min, après le cours)
+
+Ouvrir la page **Et si… ?** de l’application (`src/app/entrypoints/pages/7_et_si.py`, fournie) et remplacer les textes entre crochets de la section IoT : ce que l’IoT apporterait à votre cas d’usage, comment il serait utilisé, quelles données, quelles limites. Rien à brancher au reste du code : on imagine, on argumente. La section blockchain se complète en S6.
+
 ## Votre assistant de codage cette séance
 
 **Skill et configuration.** Complétez la section « Spécifique à notre projet » d’`AGENTS.md` et la skill `.github/skills/suivre-l-architecture/SKILL.md` (termes, entités, ports). L’assistant s’en sert ensuite pour placer chaque fichier dans la bonne couche. `uv run architecture` montre votre domaine, votre port relié à son fake par « réalise », et votre route. Usage libre de l’outil ; progression complète dans le [TP S1](../s1-installation/README.md#6-configurer-son-assistant-de-codage-10-min).

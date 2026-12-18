@@ -10,6 +10,7 @@ import streamlit as st
 OPTIONAL_PAGES = (
     ("5_rag.py", "Questions sourcées", "📚"),
     ("6_agent.py", "Agent", "🤖"),
+    ("7_et_si.py", "Et si… ?", "🔭"),  # fournie : à compléter en S4 (IoT) et S6 (blockchain)
 )
 # Page fournie du TP S2 : visible dès que le use case d'ingestion existe (étape 4).
 INGESTION_USE_CASE = Path(__file__).resolve().parent.parent / "application" / "use_cases" / "ingest_documents.py"

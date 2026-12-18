@@ -134,7 +134,7 @@ src/app/
     ├── streamlit_app.py   # Navigation multipage
     ├── use_case.py        # ★ À adapter : questions suggérées de votre domaine
     ├── ingest.py          # S2 : `uv run ingest` reconstruit l'index
-    └── pages/             # 1_projet, 2_guide_streamlit, 3_chat, 4_deroule, 5_corpus (S2)
+    └── pages/             # 1_projet, 2_guide_streamlit, 3_chat, 4_deroule, 5_corpus (S2), 7_et_si (S4, S6)
 ```
 
 ---

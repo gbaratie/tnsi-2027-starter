@@ -10,12 +10,12 @@ Les dépendances vont vers le centre : le domaine n'importe rien.
 
 ```mermaid
 flowchart LR
-  entrypoints["Entrées (UI, API, scripts)<br/>8 modules"]
+  entrypoints["Entrées (UI, API, scripts)<br/>9 modules"]
   assembly["Assemblage<br/>2 modules"]
   use_cases["Use cases<br/>2 modules"]
   ports["Ports<br/>4 modules"]
   domain["Domaine<br/>5 modules"]
-  adapters["Adaptateurs<br/>11 modules"]
+  adapters["Adaptateurs<br/>12 modules"]
   adapters -->|2| assembly
   adapters -->|12| domain
   assembly -->|1| adapters
@@ -58,6 +58,7 @@ flowchart LR
   subgraph adapters["Adaptateurs"]
     m_adapters_adk_models["adk_models<br/>LocalAdkModel, build_adk_model"]
     m_adapters_adk_text_generator["adk_text_generator<br/>load_instruction, create_chat_agent, AdkTextGenerator"]
+    m_adapters_agent_skills["agent_skills<br/>create_skill_toolset"]
     m_adapters_chroma_vector_store["chroma_vector_store<br/>ChromaVectorStore"]
     m_adapters_datagouv_fake_server["datagouv_fake_server<br/>create_server"]
     m_adapters_deterministic_embedding["deterministic_embedding<br/>DeterministicEmbedding"]
@@ -94,6 +95,7 @@ flowchart LR
 | Entrées (UI, API, scripts) | `entrypoints.pages.3_chat` | `get_app` |
 | Entrées (UI, API, scripts) | `entrypoints.pages.4_deroule` | — |
 | Entrées (UI, API, scripts) | `entrypoints.pages.5_corpus` | — |
+| Entrées (UI, API, scripts) | `entrypoints.pages.7_et_si` | — |
 | Entrées (UI, API, scripts) | `entrypoints.streamlit_app` | `render_sidebar_greeting`, `main` |
 | Entrées (UI, API, scripts) | `entrypoints.use_case` | — |
 | Assemblage | `bootstrap` | `ApplicationContainer`, `build_text_generator`, `create_application` |
@@ -111,6 +113,7 @@ flowchart LR
 | Domaine | `domain.retrieval` | `Document`, `Chunk`, `RetrievedChunk`, `RagSource`, `RagReply` |
 | Adaptateurs | `adapters.adk_models` | `LocalAdkModel`, `build_adk_model` |
 | Adaptateurs | `adapters.adk_text_generator` | `load_instruction`, `create_chat_agent`, `AdkTextGenerator` |
+| Adaptateurs | `adapters.agent_skills` | `create_skill_toolset` |
 | Adaptateurs | `adapters.chroma_vector_store` | `ChromaVectorStore` |
 | Adaptateurs | `adapters.datagouv_fake_server` | `create_server` |
 | Adaptateurs | `adapters.deterministic_embedding` | `DeterministicEmbedding` |

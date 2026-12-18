@@ -2,14 +2,14 @@
 
 Support guidé : [`slides.html`](slides.html). Google ADK est déjà installé et branché dans le starter. Aujourd’hui, nous l’utilisons ; ses concepts seront expliqués en S3.
 
-Les briques d’architecture du RAG sont **fournies** : types, ports, fakes et adaptateur Chroma. Votre travail porte sur l’IA elle-même : découper et indexer votre corpus, retrouver des preuves, citer ou s’abstenir.
+Les briques d’architecture du RAG sont **fournies** : types, ports, fakes et adaptateur Chroma. Votre travail porte sur l’IA elle-même : découper et indexer votre corpus, retrouver des preuves et les citer. Le refus sans preuve (abstention) est fourni dans le code à recopier.
 
 ## Objectifs
 
 1. Utiliser le même `TextGeneratorPort` en simulation, avec Cohere ou Gemini, et constater les limites d’un LLM nu.
 2. Donner à l’assistant une instruction générale versionnée (`src/app/adapters/prompts/assistant.md`).
 3. Indexer un petit corpus TXT/Markdown avec des identifiants stables.
-4. Afficher les passages récupérés et leurs sources ; s’abstenir sans preuve.
+4. Afficher les passages récupérés et leurs sources.
 5. Conserver des tests déterministes sans réseau.
 
 ## Mise en route guidée
@@ -53,7 +53,7 @@ Les tests `tests/test_rag_building_blocks.py` montrent comment les utiliser. Il 
 - Constituer le corpus et le jeu de référence : les quatre questions de la vitrine plus une question hors corpus.
 - Passer en live, éprouver le LLM nu, puis écrire l’instruction générale dans `src/app/adapters/prompts/assistant.md`.
 - Écrire `IngestDocuments` : découpage borné, IDs stables dérivés du document, de la version et de la position, réindexation sans doublon.
-- Écrire `AskWithRag` : au plus trois passages au-dessus d’un seuil, citations dans le prompt, abstention **avant** tout appel au LLM.
+- Écrire `AskWithRag` : au plus trois passages au-dessus d’un seuil, citations dans le prompt. Les deux lignes d’abstention (refus **avant** tout appel au LLM) sont fournies.
 - Afficher la réponse, les sources et les extraits réellement récupérés dans l’UI.
 
 ADK orchestre la génération ; il ne fabrique ni les embeddings ni les preuves. L’embedding fake valide l’orchestration, pas la qualité sémantique. Un backend d’embedding réel se choisit et se mesure séparément.
@@ -133,9 +133,9 @@ Poser, en profil live : une question de sens de votre vitrine, « Quelle est la 
 
 Éditer `src/app/adapters/prompts/assistant.md` : rôle adapté à votre sujet, ton, longueur maximale, conduite à tenir quand l’assistant ne sait pas. Relancer Streamlit, puis reposer les mêmes questions : le ton change, pas les connaissances. En profil fake, la réponse affiche « Instruction générale reçue » avec la première ligne du fichier. Le fichier est versionné : aucune donnée sensible.
 
-**Pourquoi dans `adapters/` et pas dans `domain/` ?** Un prompt est écrit pour un LLM : sans modèle de langage, il n’a plus de sens. C’est donc un détail de la technologie, rangé à côté de l’adaptateur qui le lit (`adk_text_generator.py`). Le domaine ne lit aucun fichier et ne connaît aucun modèle. Le prompt oriente le ton ; il ne garantit rien. Une règle qui doit toujours tenir, comme « ne pas répondre sans preuve », est codée dans un use case (étape RAG 7). `APP_ASSISTANT_INSTRUCTION` permet de pointer vers un autre fichier.
+**Pourquoi dans `adapters/` et pas dans `domain/` ?** Un prompt est écrit pour un LLM : sans modèle de langage, il n’a plus de sens. C’est donc un détail de la technologie, rangé à côté de l’adaptateur qui le lit (`adk_text_generator.py`). Le domaine ne lit aucun fichier et ne connaît aucun modèle. Le prompt oriente le ton ; il ne garantit rien. Une règle qui doit toujours tenir, comme « ne pas répondre sans preuve », est codée dans un use case (étape RAG 6). `APP_ASSISTANT_INSTRUCTION` permet de pointer vers un autre fichier.
 
-### 4. Construire le RAG en neuf étapes
+### 4. Construire le RAG en huit étapes
 
 Chaque étape crée ou complète **un** fichier. Le deck rappelle, pour chacune, le lien avec le RAG et la couche de l’architecture hexagonale concernée.
 
@@ -147,12 +147,11 @@ Chaque étape crée ou complète **un** fichier. Le deck rappelle, pour chacune,
 | 4 | Découper et identifier | `application/use_cases/ingest_documents.py` | use case |
 | 5 | Vectoriser et indexer, choisir l’index | idem, puis `bootstrap.py` | use case, bootstrap |
 | + | Indexer tout, visualiser l’index | `uv run ingest`, page « Corpus et index » | écran (fourni) |
-| 6 | Tester l’abstention | `tests/test_ask_with_rag.py` | test |
-| 7 | Rechercher puis générer | `application/use_cases/ask_with_rag.py` | use case |
-| 8 | Assembler le RAG | `bootstrap.py` | bootstrap |
-| 9 | Afficher réponse et preuves | `entrypoints/pages/5_rag.py` | écran |
+| 6 | Rechercher puis générer | `application/use_cases/ask_with_rag.py` | use case |
+| 7 | Assembler le RAG | `bootstrap.py` | bootstrap |
+| 8 | Afficher réponse et preuves | `entrypoints/pages/5_rag.py` | écran |
 
-En séance : étapes 1 à 5 (jalon 3), puis 6 à 9 (jalon 4). À terminer avant S3 si besoin.
+En séance : étapes 1 à 5 (jalon 3), puis 6 à 8 (jalon 4). À terminer avant S3 si besoin.
 
 #### Étape 1 — Lire les types et les ports (fournis)
 
@@ -315,43 +314,9 @@ La commande vide l’index puis réindexe tous les documents de `data/sources/` 
 
 Ouvrir ensuite la page **Corpus et index** : à gauche le nombre de documents sources, puis le nombre de passages indexés et l’index utilisé ; chaque document se déplie sur ses passages et leurs identifiants (`amina-sol:v1:2`). Un document « non indexé » ou un passage orphelin signale un index à reconstruire : bouton **Reconstruire l’index** ou `uv run ingest`. Relancer la commande doit redonner le même nombre de passages : aucun doublon.
 
-#### Étape 6 — Tester l’abstention d’abord (`tests/test_ask_with_rag.py`)
+#### Étape 6 — Rechercher puis générer (`src/app/application/use_cases/ask_with_rag.py`)
 
-Mêmes imports qu’à l’étape 3, plus `AskWithRag` et `ChatReply` (`app.domain.chat`).
-
-```python
-class SpyGenerator:  # faux TextGeneratorPort : compte les appels
-    calls = 0
-
-    def generate_reply(self, message: str) -> ChatReply:
-        self.calls += 1
-        return ChatReply(text=message)
-
-
-def test_abstains_without_calling_the_model() -> None:
-    embedding, store, spy = DeterministicEmbedding(), InMemoryVectorStore(), SpyGenerator()
-    doc = Document("amina", "Amina Sol", "Amina Sol joue de la trompette.", "v1")
-    IngestDocuments(embedding, store).execute([doc])
-
-    reply = AskWithRag(embedding, store, spy).execute("Combien coûte un abonnement ?")
-
-    assert reply.is_abstention and reply.sources == ()
-    assert spy.calls == 0
-
-
-def test_answers_with_the_retrieved_source() -> None:
-    embedding, store, spy = DeterministicEmbedding(), InMemoryVectorStore(), SpyGenerator()
-    doc = Document("amina", "Amina Sol", "Amina Sol joue de la trompette.", "v1")
-    IngestDocuments(embedding, store).execute([doc])
-
-    reply = AskWithRag(embedding, store, spy).execute("Qui joue de la trompette ?")
-
-    assert not reply.is_abstention and spy.calls == 1
-    assert reply.sources[0].chunk_id == "amina:v1:0"
-    assert "[SOURCE 1 — Amina Sol]" in reply.answer   # l'espion renvoie le prompt reçu
-```
-
-#### Étape 7 — Rechercher, s’abstenir, générer (`src/app/application/use_cases/ask_with_rag.py`)
+Les deux lignes marquées « fourni » gèrent l’abstention : sans passage au-dessus du seuil, le use case renvoie un refus explicite sans appeler le LLM. Recopiez-les telles quelles ; la question hors corpus de votre jeu de référence les met en évidence à l’étape 8.
 
 ```python
 from app.application.ports.embedding import EmbeddingPort
@@ -377,7 +342,7 @@ class AskWithRag:
         retrieved = self._vector_store.search(
             vector, limit=self._max_sources, min_score=self._min_score,
             embedding_model=self._embedding.model_name)
-        if not retrieved:                                           # abstention
+        if not retrieved:                                           # fourni : refus sans preuve
             return RagReply(answer=ABSTENTION_MESSAGE, sources=(), is_abstention=True)
         sources = tuple(RagSource(r.chunk.id, r.chunk.source_name, r.chunk.text, r.score)
                         for r in retrieved)
@@ -390,9 +355,9 @@ class AskWithRag:
         return RagReply(answer=reply.text, sources=sources, is_abstention=False)
 ```
 
-`uv run pytest tests/test_ask_with_rag.py` → 2 passed. Si une question connue échoue, examiner successivement le texte indexé, le modèle d’embedding, les scores et le seuil. Ne masquer aucun échec par une réponse inventée.
+`uv run pytest` reste vert. Si une question connue échoue à l’étape 8, examiner successivement le texte indexé, le modèle d’embedding, les scores et le seuil. Ne masquer aucun échec par une réponse inventée.
 
-#### Étape 8 — Assembler le RAG au bootstrap (`src/app/bootstrap.py`)
+#### Étape 7 — Assembler le RAG au bootstrap (`src/app/bootstrap.py`)
 
 `build_vector_store`, `load_corpus` et `build_embedding` existent depuis l’étape 5. Ajouter l’import de `AskWithRag`, le conteneur et sa fabrique :
 
@@ -417,7 +382,7 @@ def create_rag() -> RagContainer:
 
 Les deux use cases partagent le même index : en mémoire, deux instances distinctes laisseraient la question chercher dans un index vide. Use cases et écran ne changent pas entre mémoire et Chroma.
 
-#### Étape 9 — Afficher réponse et preuves (`src/app/entrypoints/pages/5_rag.py`)
+#### Étape 8 — Afficher réponse et preuves (`src/app/entrypoints/pages/5_rag.py`)
 
 La page apparaît automatiquement dans le menu sous « Questions sourcées », avec la page fournie « Corpus et index ». Elle reprend les codes de la page de chat : `st.chat_input` pour la question, `st.chat_message` pour les bulles, puis un volet par source sous la réponse.
 

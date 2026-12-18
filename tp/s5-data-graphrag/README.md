@@ -382,11 +382,8 @@ def build_graph_search(kind: str | None = None) -> GraphSearchPort:
 
 def build_agent_tools(datagouv_url: str | None = None) -> list:
     """Les capacités de l'agent : corpus (RAG as a tool), data.gouv (MCP), méthode (skill) et graphe (S5)."""
-    from app.adapters.agent_tools import (
-        create_corpus_tool,
-        create_datagouv_toolset,
-        create_skill_toolset,
-    )
+    from app.adapters.agent_skills import create_skill_toolset  # fourni par le starter
+    from app.adapters.agent_tools import create_corpus_tool, create_datagouv_toolset
 
     return [
         create_corpus_tool(SearchCorpus(build_embedding(), build_vector_store())),
