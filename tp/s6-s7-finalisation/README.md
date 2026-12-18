@@ -22,6 +22,10 @@ La capsule C5 vérifie qu'un changement de fournisseur LLM ne modifie ni le doma
 
 La capsule C7 extrait un composant UI dupliqué dans une fonction testable.
 
+## Votre assistant de codage cette séance
+
+**Utilisation encadrée.** Le cycle issue → test rouge → assistant sur une branche → pull request relue (étape 4) ; l’assistant applique la skill d’architecture. Pour la soutenance, `docs/architecture.md` à jour sert de support à l’audit d’architecture. Usage libre de l’outil ; progression complète dans le [TP S1](../s1-installation/README.md#6-configurer-son-assistant-de-codage-10-min).
+
 ## Pas à pas
 
 Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** désigne un fichier existant ; **à créer** désigne votre travail. Les noms métier sont des exemples à adapter à votre sujet. Commencer avec des fakes, puis raccorder les services réels.

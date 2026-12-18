@@ -64,6 +64,10 @@ uv run pytest
 uv run ruff check .
 ```
 
+## Votre assistant de codage cette séance
+
+**Un seul fichier.** L’assistant écrit `search_corpus` (étape 3) à partir de votre test, et rien d’autre ; vous relisez avant de fusionner. Le reste se fait à la main, avec le mode Ask si besoin. En fin de séance, `uv run architecture` : `SearchCorpus` dans les use cases, `agent_tools` dans les adaptateurs. Usage libre de l’outil ; progression complète dans le [TP S1](../s1-installation/README.md#6-configurer-son-assistant-de-codage-10-min).
+
 ## Pas à pas
 
 Les chemins partent de la racine du starter. **Fourni** : fichier existant ; **à créer** ou **à compléter** : votre travail. Le badge **À adapter** signale ce qui dépend de votre sujet. Le bouton **Consignes** (touche **T**) affiche la dernière slide.

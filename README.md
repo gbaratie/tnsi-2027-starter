@@ -103,13 +103,13 @@ La vitrine vit dans votre code : elle est sauvegardée par `git commit`, pas par
 
 Le dossier [`tp/`](tp/README.md) contient les consignes, les decks guidés étape par étape, les critères de réussite et les jeux synthétiques de secours pour S2 à S7. La musicothèque fournie sert d'exemple commun ; chaque groupe conserve son propre domaine, ses mappings et ses données.
 
-Le dossier [`skills/`](skills/README.md) accueillera progressivement les aides optionnelles destinées aux étudiants. Il est volontairement séparé des outils utilisés pour construire le cours.
+Le dossier [`skills/`](skills/README.md) accueillera progressivement les aides optionnelles destinées aux étudiants. Il est volontairement séparé des outils utilisés pour construire le cours. Les skills de votre **assistant de codage** sont dans `.github/skills/` (lu par GitHub Copilot) ; la première, `suivre-l-architecture`, est complétée en S4.
 
 ---
 
 ## 🏛️ Architecture du code
 
-Le projet applique l'**architecture hexagonale** :
+Le projet applique l'**architecture hexagonale**. Le diagramme [`docs/architecture.md`](docs/architecture.md) est **généré à partir du code** : `uv run architecture` le met à jour, et `uv run pytest` échoue s'il ne correspond plus au code. Il montre chaque composant, sa couche, ses dépendances et les adaptateurs qui réalisent chaque port. Vue d'ensemble du socle :
 
 ```text
 src/app/

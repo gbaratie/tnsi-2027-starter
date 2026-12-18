@@ -27,6 +27,10 @@ Dans l'exemple de correction « Ma Musicothèque », le domaine contient notamme
 - les erreurs de validation deviennent des réponses HTTP explicites ;
 - les tests du domaine et de l'API fonctionnent sans réseau.
 
+## Votre assistant de codage cette séance
+
+**Skill et configuration.** Complétez la section « Spécifique à notre projet » d’`AGENTS.md` et la skill `.github/skills/suivre-l-architecture/SKILL.md` (termes, entités, ports). L’assistant s’en sert ensuite pour placer chaque fichier dans la bonne couche. `uv run architecture` montre votre domaine, votre port relié à son fake par « réalise », et votre route. Usage libre de l’outil ; progression complète dans le [TP S1](../s1-installation/README.md#6-configurer-son-assistant-de-codage-10-min).
+
 ## Pas à pas
 
 Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** désigne un fichier existant ; **à créer** désigne votre travail. Les noms métier sont des exemples à adapter à votre sujet. Commencer avec des fakes, puis raccorder les services réels.

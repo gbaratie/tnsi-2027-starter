@@ -20,6 +20,10 @@ Le fichier [`../fixtures/music-library/assertions.json`](../fixtures/music-libra
 
 **Bonus** : le GraphRAG complet (documents + chemins) et la comparaison RAG / graphe sur quatre questions (sens, lien, hybride, hors corpus), décrits en fin de section.
 
+## Votre assistant de codage cette séance
+
+**Utilisation encadrée.** Sur une branche, à partir d’un test que vous écrivez ; l’assistant applique la skill d’architecture ; un autre membre relit le diff. `uv run architecture` : le port du graphe et ses deux adaptateurs (Neo4j, mémoire) reliés par « réalise ». Usage libre de l’outil ; progression complète dans le [TP S1](../s1-installation/README.md#6-configurer-son-assistant-de-codage-10-min).
+
 ## Pas à pas
 
 Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** désigne un fichier existant ; **à créer** désigne votre travail. Les noms métier sont des exemples à adapter à votre sujet. Commencer avec des fakes, puis raccorder les services réels.

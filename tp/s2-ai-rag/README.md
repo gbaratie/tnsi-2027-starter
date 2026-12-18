@@ -77,6 +77,10 @@ uv run ruff check .
 
 La capsule C4 est montrée par l’enseignant pendant l’apport. Si le RAG est terminé : extraire la génération de salutation de Streamlit dans une fonction pure `build_greeting(name, language)`, puis tester langues et entrées invalides.
 
+## Votre assistant de codage cette séance
+
+**Mode Ask uniquement.** L’assistant explique le code fourni, par exemple `#file:src/app/application/ports/text_generator.py Explique ce port.` ; il ne modifie rien, c’est vous qui écrivez le code. En fin de séance, `uv run architecture` : `IngestDocuments` et `AskWithRag` apparaissent dans les use cases de `docs/architecture.md`. Usage libre de l’outil ; progression complète dans le [TP S1](../s1-installation/README.md#6-configurer-son-assistant-de-codage-10-min).
+
 ## Pas à pas
 
 Les chemins et commandes ci-dessous partent de la racine du starter. **Fourni** désigne un fichier existant ; **à créer** désigne votre travail. Les noms métier sont des exemples à adapter à votre sujet. Commencer avec des fakes, puis raccorder les services réels.
